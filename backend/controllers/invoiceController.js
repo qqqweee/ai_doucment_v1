@@ -1,9 +1,12 @@
+import fs from "fs";
+
 import extractInvoiceData from "../services/geminiServices.js";
 import Invoice from "../models/Invoice.js";
 
 export const testInvoiceExtraction = async (req, res) => {
   try {
-    const sampleText = "Invoice number 123 from Amazon total amount 500";
+    const sampleText =
+      "Invoice number 123 from Amazon total amount 500";
 
     const result = await extractInvoiceData(sampleText);
 
@@ -25,9 +28,15 @@ export const extractInvoice = async (req, res) => {
 
     const mimeType = req.file.mimetype;
 
-    const result = await extractInvoiceData(imagePath, mimeType);
+    const result = await extractInvoiceData(
+      imagePath,
+      mimeType
+    );
 
-    // console.log(result);
+    // delete uploaded image after extraction
+    if (fs.existsSync(imagePath)) {
+      fs.unlinkSync(imagePath);
+    }
 
     res.json({
       success: true,
@@ -35,6 +44,14 @@ export const extractInvoice = async (req, res) => {
     });
   } catch (error) {
     console.log(error);
+
+    // delete uploaded image even if error happens
+    if (
+      req.file?.path &&
+      fs.existsSync(req.file.path)
+    ) {
+      fs.unlinkSync(req.file.path);
+    }
 
     res.status(500).json({
       success: false,
@@ -54,7 +71,9 @@ export const saveInvoice = async (req, res) => {
       });
     }
 
-    const savedInvoice = await Invoice.create(invoiceData);
+    const savedInvoice = await Invoice.create(
+      invoiceData
+    );
 
     return res.status(201).json({
       success: true,
