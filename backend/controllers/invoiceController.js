@@ -1,12 +1,11 @@
 import fs from "fs";
-
+import uploadToCloudinary from "../services/cloudinaryService.js";
 import extractInvoiceData from "../services/geminiServices.js";
 import Invoice from "../models/Invoice.js";
 
 export const testInvoiceExtraction = async (req, res) => {
   try {
-    const sampleText =
-      "Invoice number 123 from Amazon total amount 500";
+    const sampleText = "Invoice number 123 from Amazon total amount 500";
 
     const result = await extractInvoiceData(sampleText);
 
@@ -21,35 +20,24 @@ export const testInvoiceExtraction = async (req, res) => {
     });
   }
 };
-
 export const extractInvoice = async (req, res) => {
   try {
     const imagePath = req.file.path;
 
     const mimeType = req.file.mimetype;
 
-    const result = await extractInvoiceData(
-      imagePath,
-      mimeType
-    );
-
-    // delete uploaded image after extraction
-    if (fs.existsSync(imagePath)) {
-      fs.unlinkSync(imagePath);
-    }
+    const result = await extractInvoiceData(imagePath, mimeType);
 
     res.json({
       success: true,
       data: result,
+      imagePath,
     });
   } catch (error) {
     console.log(error);
 
-    // delete uploaded image even if error happens
-    if (
-      req.file?.path &&
-      fs.existsSync(req.file.path)
-    ) {
+    // delete uploaded image only if extraction fails
+    if (req.file?.path && fs.existsSync(req.file.path)) {
       fs.unlinkSync(req.file.path);
     }
 
@@ -62,7 +50,7 @@ export const extractInvoice = async (req, res) => {
 
 export const saveInvoice = async (req, res) => {
   try {
-    const invoiceData = req.body;
+    const { tempImagePath, ...invoiceData } = req.body;
 
     if (!invoiceData) {
       return res.status(400).json({
@@ -71,9 +59,27 @@ export const saveInvoice = async (req, res) => {
       });
     }
 
-    const savedInvoice = await Invoice.create(
-      invoiceData
-    );
+    let imageUrl = "";
+    let cloudinaryId = "";
+
+    if (tempImagePath) {
+      const uploadedImage = await uploadToCloudinary(tempImagePath);
+
+      imageUrl = uploadedImage.imageUrl;
+
+      cloudinaryId = uploadedImage.cloudinaryId;
+
+      // delete temp local file
+      if (fs.existsSync(tempImagePath)) {
+        fs.unlinkSync(tempImagePath);
+      }
+    }
+
+    const savedInvoice = await Invoice.create({
+      ...invoiceData,
+      imageUrl,
+      cloudinaryId,
+    });
 
     return res.status(201).json({
       success: true,
@@ -87,7 +93,150 @@ export const saveInvoice = async (req, res) => {
         message: "Invoice already exists",
       });
     }
+    console.log(error);
+    return res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
 
+export const getInvoices = async (req, res) => {
+  try {
+    const { search = "" } = req.query;
+
+    const page = Number(req.query.page) || 1;
+
+    const limit = 10;
+
+    const skip = (page - 1) * limit;
+
+    const query = {
+      $or: [
+        {
+          "invoiceNumber.value": {
+            $regex: search,
+            $options: "i",
+          },
+        },
+
+        {
+          "vendor.value": {
+            $regex: search,
+            $options: "i",
+          },
+        },
+      ],
+    };
+
+    const totalInvoices = await Invoice.countDocuments(query);
+
+    const totalPages = Math.ceil(totalInvoices / limit);
+
+    const invoices = await Invoice.find(query)
+      .sort({
+        createdAt: -1,
+      })
+      .skip(skip)
+      .limit(limit);
+
+    return res.status(200).json({
+      success: true,
+
+      data: invoices,
+
+      pagination: {
+        totalInvoices,
+        totalPages,
+        currentPage: page,
+      },
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
+export const getInvoiceById = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const invoice = await Invoice.findById(id);
+
+    if (!invoice) {
+      return res.status(404).json({
+        success: false,
+        message: "Invoice not found",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      data: invoice,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
+export const updateInvoice = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const updatedInvoice = await Invoice.findByIdAndUpdate(id, req.body, {
+      returnDocument: "after",
+    });
+
+    if (!updatedInvoice) {
+      return res.status(404).json({
+        success: false,
+        message: "Invoice not found",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Invoice updated successfully",
+      data: updatedInvoice,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
+export const deleteInvoice = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const invoice = await Invoice.findById(id);
+
+    if (!invoice) {
+      return res.status(404).json({
+        success: false,
+        message: "Invoice not found",
+      });
+    }
+
+    // delete cloudinary image
+    if (invoice.cloudinaryId) {
+      await cloudinary.uploader.destroy(invoice.cloudinaryId);
+    }
+
+    await Invoice.findByIdAndDelete(id);
+
+    return res.status(200).json({
+      success: true,
+      message: "Invoice deleted successfully",
+    });
+  } catch (error) {
     return res.status(500).json({
       success: false,
       message: error.message,

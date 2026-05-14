@@ -1,9 +1,13 @@
 import express from "express";
 
 import {
-  testInvoiceExtraction,
   extractInvoice,
+  getInvoices,
   saveInvoice,
+  testInvoiceExtraction,
+  getInvoiceById,
+  updateInvoice,
+  deleteInvoice,
 } from "../controllers/invoiceController.js";
 
 import { upload } from "../middleware/uploadMiddleware.js";
@@ -19,5 +23,13 @@ router.post(
 );
 
 router.post("/save", saveInvoice);
+
+router.get("/", getInvoices);
+
+router.get("/:id", getInvoiceById);
+
+router.put("/:id", updateInvoice);
+
+router.delete("/:id", deleteInvoice);
 
 export default router;

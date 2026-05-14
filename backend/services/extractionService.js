@@ -1,0 +1,68 @@
+import fs from "fs";
+
+import { runAIExtraction } from "./aiRouter.js";
+
+import { buildInvoicePrompt } from "../config/invoicePrompt.js";
+
+/*
+===========================================================
+FINAL EXTRACTION SERVICE
+===========================================================
+
+Responsibilities:
+- read uploaded file
+- convert to base64
+- build prompt
+- call AI router
+- standardize response
+- central orchestration layer
+
+Controller should ONLY call this service.
+
+===========================================================
+*/
+
+export const processInvoiceExtraction = async ({
+  filePath,
+  mimeType,
+}) => {
+  try {
+    // validate file
+    if (!filePath || !fs.existsSync(filePath)) {
+      throw new Error("Invoice file not found");
+    }
+
+    // convert file to base64
+    const fileBuffer = fs.readFileSync(filePath);
+
+    const base64File = fileBuffer.toString("base64");
+
+    // build extraction prompt
+    const prompt = buildInvoicePrompt();
+
+    // run AI extraction
+    const extractionResult = await runAIExtraction({
+      prompt,
+      fileData: base64File,
+      mimeType,
+    });
+
+    // AI extraction failed
+    if (!extractionResult.success) {
+      throw new Error(extractionResult.error);
+    }
+
+    return {
+      success: true,
+
+      data: extractionResult.data,
+
+      metadata: extractionResult.metadata,
+    };
+  } catch (error) {
+    console.log("EXTRACTION SERVICE ERROR:");
+    console.log(error.message);
+
+    throw error;
+  }
+};

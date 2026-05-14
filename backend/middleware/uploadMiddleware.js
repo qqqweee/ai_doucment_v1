@@ -3,15 +3,23 @@ import path from "path";
 
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    cb(null, "uploads/");
+    cb(
+      null,
+      path.join(process.cwd(), "uploads")
+    );
   },
 
   filename: (req, file, cb) => {
     const uniqueName =
-      Date.now() + path.extname(file.originalname);
+      Date.now() +
+      path.extname(
+        file.originalname
+      );
 
     cb(null, uniqueName);
   },
 });
 
-export const upload = multer({ storage });
+export const upload = multer({
+  storage,
+});

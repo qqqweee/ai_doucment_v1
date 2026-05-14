@@ -1,62 +1,20 @@
-import { useState } from "react";
-import FileUpload from "./components/FileUpload";
-import InvoiceForm from "./components/InvoiceForm";
-import { saveInvoice } from "./services/invoiceApi";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+
+import Dashboard from "./pages/Dashboard";
+import UploadInvoice from "./pages/UploadInvoice";
+import InvoiceDetails from "./pages/InvoiceDetails";
 
 function App() {
-  const [image, setImage] = useState(null);
-
-  const [invoiceData, setInvoiceData] = useState(null);
-
-  const [loading, setLoading] = useState(false);
-  const [saving, setSaving] = useState(false);
-
-  const [previewUrl, setPreviewUrl] = useState("");
-  const [activeField, setActiveField] = useState(null);
-
-  const handleSaveInvoice = async () => {
-    try {
-      setSaving(true);
-
-      const response = await saveInvoice(invoiceData);
-
-      alert(response.message);
-    } catch (error) {
-      alert(error.response?.data?.message || "Failed to save invoice");
-    } finally {
-      setSaving(false);
-    }
-  };
-
   return (
-    <div className="min-h-screen bg-gray-100 p-10">
-      <div className="max-w-6xl mx-auto bg-white p-8 rounded-xl shadow-md">
-        <h1 className="text-3xl font-bold mb-6 text-center">
-          AI Invoice Automation
-        </h1>
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Dashboard />} />
 
-        <FileUpload
-          image={image}
-          setImage={setImage}
-          setInvoiceData={setInvoiceData}
-          loading={loading}
-          setLoading={setLoading}
-          setPreviewUrl={setPreviewUrl}
-        />
+        <Route path="/upload" element={<UploadInvoice />} />
 
-        {invoiceData && (
-          <InvoiceForm
-            invoiceData={invoiceData}
-            setInvoiceData={setInvoiceData}
-            previewUrl={previewUrl}
-            activeField={activeField}
-            setActiveField={setActiveField}
-            handleSaveInvoice={handleSaveInvoice}
-            saving={saving}
-          />
-        )}
-      </div>
-    </div>
+        <Route path="/invoice/:id" element={<InvoiceDetails />} />
+      </Routes>
+    </BrowserRouter>
   );
 }
 

@@ -8,12 +8,9 @@ function FileUpload({
   setLoading,
   setPreviewUrl,
   setActiveField,
+  setTempImagePath,
 }) {
-
-  const handleImageChange = (
-    event
-  ) => {
-
+  const handleImageChange = (event) => {
     const file =
       event.target.files[0];
 
@@ -28,11 +25,9 @@ function FileUpload({
     setInvoiceData(null);
 
     setActiveField(null);
-
   };
 
   const handleUpload = async () => {
-
     if (!image) return;
 
     const formData =
@@ -44,7 +39,6 @@ function FileUpload({
     );
 
     try {
-
       setLoading(true);
 
       const data =
@@ -56,10 +50,12 @@ function FileUpload({
         data.data
       );
 
+      setTempImagePath(
+        data.imagePath
+      );
+
       setLoading(false);
-
     } catch (error) {
-
       setLoading(false);
 
       alert(
@@ -67,18 +63,16 @@ function FileUpload({
       );
 
       console.log(error);
-
     }
-
   };
 
   return (
-
     <div className="flex flex-col gap-4 mb-8">
-
       <input
         type="file"
-        onChange={handleImageChange}
+        onChange={
+          handleImageChange
+        }
         className="border p-3 rounded-lg"
       />
 
@@ -87,17 +81,11 @@ function FileUpload({
         disabled={loading}
         className="bg-black text-white p-3 rounded-lg hover:bg-gray-800 disabled:bg-gray-500"
       >
-
-        {
-          loading
-            ? "Extracting Invoice..."
-            : "Upload Invoice"
-        }
-
+        {loading
+          ? "Extracting Invoice..."
+          : "Upload Invoice"}
       </button>
-
     </div>
-
   );
 }
 
