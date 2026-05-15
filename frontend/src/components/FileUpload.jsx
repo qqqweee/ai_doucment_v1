@@ -4,6 +4,7 @@ function FileUpload({
   image,
   setImage,
   setInvoiceData,
+  setMetadata,
   loading,
   setLoading,
   setPreviewUrl,
@@ -11,16 +12,13 @@ function FileUpload({
   setTempImagePath,
 }) {
   const handleImageChange = (event) => {
-    const file =
-      event.target.files[0];
+    const file = event.target.files[0];
 
     if (!file) return;
 
     setImage(file);
 
-    setPreviewUrl(
-      URL.createObjectURL(file)
-    );
+    setPreviewUrl(URL.createObjectURL(file));
 
     setInvoiceData(null);
 
@@ -30,37 +28,26 @@ function FileUpload({
   const handleUpload = async () => {
     if (!image) return;
 
-    const formData =
-      new FormData();
+    const formData = new FormData();
 
-    formData.append(
-      "invoice",
-      image
-    );
+    formData.append("invoice", image);
 
     try {
       setLoading(true);
 
-      const data =
-        await uploadInvoice(
-          formData
-        );
+      const data = await uploadInvoice(formData);
 
-      setInvoiceData(
-        data.data
-      );
+      setInvoiceData(data.data);
 
-      setTempImagePath(
-        data.imagePath
-      );
+      setMetadata(data.metadata);
+
+      setTempImagePath(data.imagePath);
 
       setLoading(false);
     } catch (error) {
       setLoading(false);
 
-      alert(
-        "AI service is currently busy. Please retry in a few seconds."
-      );
+      alert("AI service is currently busy. Please retry in a few seconds.");
 
       console.log(error);
     }
@@ -70,9 +57,7 @@ function FileUpload({
     <div className="flex flex-col gap-4 mb-8">
       <input
         type="file"
-        onChange={
-          handleImageChange
-        }
+        onChange={handleImageChange}
         className="border p-3 rounded-lg"
       />
 
@@ -81,9 +66,7 @@ function FileUpload({
         disabled={loading}
         className="bg-black text-white p-3 rounded-lg hover:bg-gray-800 disabled:bg-gray-500"
       >
-        {loading
-          ? "Extracting Invoice..."
-          : "Upload Invoice"}
+        {loading ? "Extracting Invoice..." : "Upload Invoice"}
       </button>
     </div>
   );

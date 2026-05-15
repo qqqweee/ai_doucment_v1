@@ -112,6 +112,7 @@ function InvoiceDetails() {
           setActiveField={setActiveField}
           handleSaveInvoice={handleUpdateInvoice}
           saving={saving}
+          metadata={invoiceData.metadata}
         />
       </div>
     </div>

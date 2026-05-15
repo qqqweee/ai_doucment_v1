@@ -9,23 +9,20 @@ export const uploadInvoice = async (formData) => {
   return response.data;
 };
 
-export const saveInvoice = async (invoiceData) => {
-  const response = await axios.post(
-    "http://localhost:5000/api/invoice/save",
+export const saveInvoice = async ({ invoiceData, metadata, imagePath }) => {
+  const response = await axios.post("http://localhost:5000/api/invoice/save", {
     invoiceData,
-  );
+    metadata,
+    tempImagePath: imagePath,
+  });
 
   return response.data;
 };
 
-export const getInvoices = async (
-  search = "",
-  page = 1
-) => {
-  const response =
-    await axios.get(
-      `http://localhost:5000/api/invoice?search=${search}&page=${page}`
-    );
+export const getInvoices = async (search = "", page = 1) => {
+  const response = await axios.get(
+    `http://localhost:5000/api/invoice?search=${search}&page=${page}`,
+  );
 
   return response.data;
 };
@@ -45,13 +42,10 @@ export const updateInvoice = async (id, invoiceData) => {
   return response.data;
 };
 
-export const deleteInvoice = async (
-  id
-) => {
-  const response =
-    await axios.delete(
-      `http://localhost:5000/api/invoice/${id}`
-    );
+export const deleteInvoice = async (id) => {
+  const response = await axios.delete(
+    `http://localhost:5000/api/invoice/${id}`,
+  );
 
   return response.data;
 };

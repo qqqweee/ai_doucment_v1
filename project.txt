@@ -1,0 +1,302 @@
+AI DOCUMENT AUTOMATION PROJECT
+==============================
+
+PROJECT TYPE
+------------
+AI-powered invoice/document extraction and automation platform.
+
+STACK
+-----
+Frontend:
+- React.js
+- Tailwind CSS
+- Axios
+
+Backend:
+- Node.js
+- Express.js
+- MongoDB
+- Mongoose
+
+AI / OCR:
+- Gemini API
+- Multi-model extraction routing
+
+Storage:
+- Cloudinary
+- Local uploads support
+
+AUTH:
+- Planned / optional future integration
+
+--------------------------------------------------
+
+CURRENT ARCHITECTURE
+--------------------
+
+Backend Flow:
+Controller
+  ->
+extractionService
+  ->
+aiRouter
+  ->
+provider services (Gemini)
+
+Current Structure:
+backend/
+├── config
+├── controllers
+├── middleware
+├── models
+├── routes
+├── services
+├── uploads
+├── eng.traineddata
+├── server.js
+├── package.json
+└── package-lock.json
+
+--------------------------------------------------
+
+COMPLETED FEATURES
+------------------
+
+CORE
+----
+[DONE]
+- Invoice upload flow
+- Invoice extraction
+- Invoice save/update/delete
+- MongoDB integration
+- Cloudinary image save
+- Invoice preview system
+- Invoice details page
+- Dashboard invoice listing
+
+FRONTEND
+--------
+[DONE]
+- Responsive invoice UI
+- Invoice preview panel
+- Extracted fields form
+- Active field highlighting
+- Dashboard table
+- Pagination
+- Search functionality
+- Save/update invoice flow
+- Delete invoice flow
+
+AI EXTRACTION
+-------------
+[DONE]
+- Gemini extraction integration
+- Structured extraction schema
+- AI router system
+- Multi-model fallback
+- Metadata tracking
+- Execution time tracking
+- Extraction score system
+- Extraction quality system
+
+HIGHLIGHT SYSTEM
+----------------
+[DONE]
+- Bounding box extraction
+- Coordinate-based highlighting
+- Dynamic scaling system
+- Responsive bbox rendering
+- Original-image rendering strategy
+
+IMPORTANT DECISION:
+- No normalized image preprocessing
+- AI receives original image
+- Frontend renders original image
+- Bboxes remain relative to original image
+
+--------------------------------------------------
+
+CURRENT STANDARDIZED SCHEMA
+---------------------------
+
+invoiceNumber
+vendor
+invoiceDate
+dueDate
+subtotal
+tax
+totalAmount
+currency
+paymentMethod
+lineItems
+metadata
+
+Line Item Structure:
+- description
+- quantity
+- unitPrice
+- amount
+
+Field Structure:
+{
+  value,
+  confidence,
+  bbox
+}
+
+--------------------------------------------------
+
+CURRENT MODEL STRATEGY
+----------------------
+
+PRIMARY:
+- gemini-3-preview
+
+SECONDARY:
+- gemini-3.1-flash-lite
+
+EMERGENCY FALLBACK:
+- gemini-2.5-flash-lite
+
+OBSERVATIONS:
+- Gemini 3 preview gives best extraction quality
+- 3.1 flash-lite performs better than 2.5 series
+- 2.5 models mainly useful as fallback
+
+--------------------------------------------------
+
+CURRENT METADATA SYSTEM
+-----------------------
+
+metadata:
+{
+  modelUsed,
+  executionTime,
+  attempts,
+  extractionScore
+}
+
+attempts:
+- model
+- status
+- errorType
+- reason
+
+extractionScore:
+{
+  extractionScore,
+  extractionQuality
+}
+
+--------------------------------------------------
+
+RECENTLY FIXED ISSUES
+---------------------
+
+[DONE]
+- scoreExtraction undefined error
+- frontend schema mismatch
+- invoiceDate vs date inconsistency
+- metadata confidence rendering
+- confidence bar showing 0%
+- bbox scaling mismatch
+- InvoiceDetails metadata passing issue
+
+--------------------------------------------------
+
+KNOWN REMAINING IMPROVEMENTS
+----------------------------
+
+[NEEDS IMPROVEMENT]
+- Dashboard schema consistency audit
+- Extraction confidence intelligence
+- Invalid invoice detection
+- Better line item normalization
+- Retry intelligence
+- OCR fallback integration
+- Multi-page invoice support
+- Analytics dashboard
+- Model performance analytics
+- Caching layer
+- Async extraction queue
+- Rate limit handling
+
+--------------------------------------------------
+
+CURRENT PROJECT PHASE
+---------------------
+
+PHASE 1
+[DONE]
+Core extraction refactor
+
+PHASE 2
+[IN PROGRESS]
+Extraction intelligence
+
+PHASE 3
+[PARTIALLY DONE]
+Highlight system improvements
+
+PHASE 4
+[NOT STARTED]
+Production optimization & analytics
+
+--------------------------------------------------
+
+IMPORTANT PROJECT PRINCIPLES
+----------------------------
+
+- Product-focused architecture
+- Avoid overengineering
+- Stable practical UX preferred
+- Incremental highlight improvements only
+- Keep extraction schema standardized
+- Preserve working frontend highlight behavior
+- Maintain modular backend architecture
+
+--------------------------------------------------
+
+CURRENT PRIORITY
+----------------
+
+NEXT BEST FEATURES:
+1. Extraction intelligence
+2. Analytics dashboard
+3. Retry intelligence
+4. OCR fallback
+5. Model performance tracking
+
+--------------------------------------------------
+
+GIT STRATEGY
+------------
+
+main
+- stable production-safe branch
+
+feature/*
+- experimentation and isolated features
+
+--------------------------------------------------
+
+PROJECT STATUS
+--------------
+
+Overall State:
+- Strong foundational architecture completed
+- Extraction pipeline functioning correctly
+- Highlight system operational
+- Multi-model routing operational
+- Frontend/backend integration mostly stable
+
+Project has moved beyond:
+- basic CRUD
+- simple dashboard work
+- beginner extraction setup
+
+Project is now entering:
+- extraction intelligence
+- production reliability
+- analytics
+- advanced AI workflow optimization

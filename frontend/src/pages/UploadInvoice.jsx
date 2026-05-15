@@ -6,39 +6,35 @@ import { saveInvoice } from "../services/invoiceApi";
 function UploadInvoice() {
   const [image, setImage] = useState(null);
 
-  const [invoiceData, setInvoiceData] =
-    useState(null);
+  const [invoiceData, setInvoiceData] = useState(null);
 
-  const [tempImagePath, setTempImagePath] =
-    useState("");
+  const [metadata, setMetadata] = useState(null);
 
-  const [loading, setLoading] =
-    useState(false);
+  const [tempImagePath, setTempImagePath] = useState("");
 
-  const [saving, setSaving] =
-    useState(false);
+  const [loading, setLoading] = useState(false);
 
-  const [previewUrl, setPreviewUrl] =
-    useState("");
+  const [saving, setSaving] = useState(false);
 
-  const [activeField, setActiveField] =
-    useState(null);
+  const [previewUrl, setPreviewUrl] = useState("");
+
+  const [activeField, setActiveField] = useState(null);
 
   const handleSaveInvoice = async () => {
     try {
       setSaving(true);
 
       const response = await saveInvoice({
-        ...invoiceData,
-        tempImagePath,
+        invoiceData,
+
+        metadata,
+
+        imagePath: tempImagePath,
       });
 
       alert(response.message);
     } catch (error) {
-      alert(
-        error.response?.data?.message ||
-          "Failed to save invoice"
-      );
+      alert(error.response?.data?.message || "Failed to save invoice");
     } finally {
       setSaving(false);
     }
@@ -55,13 +51,12 @@ function UploadInvoice() {
           image={image}
           setImage={setImage}
           setInvoiceData={setInvoiceData}
+          setMetadata={setMetadata}
           loading={loading}
           setLoading={setLoading}
           setPreviewUrl={setPreviewUrl}
           setActiveField={setActiveField}
-          setTempImagePath={
-            setTempImagePath
-          }
+          setTempImagePath={setTempImagePath}
         />
 
         {invoiceData && (
@@ -71,10 +66,9 @@ function UploadInvoice() {
             previewUrl={previewUrl}
             activeField={activeField}
             setActiveField={setActiveField}
-            handleSaveInvoice={
-              handleSaveInvoice
-            }
+            handleSaveInvoice={handleSaveInvoice}
             saving={saving}
+            metadata={metadata}
           />
         )}
       </div>

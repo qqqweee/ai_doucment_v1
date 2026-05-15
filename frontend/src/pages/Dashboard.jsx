@@ -114,7 +114,7 @@ function Dashboard() {
 
                     <td className="p-3">{invoice.vendor?.value}</td>
 
-                    <td className="p-3">{invoice.date?.value}</td>
+                    <td className="p-3">{invoice.invoiceDate?.value}</td>
 
                     <td className="p-3">{invoice.totalAmount?.value}</td>
                   </tr>

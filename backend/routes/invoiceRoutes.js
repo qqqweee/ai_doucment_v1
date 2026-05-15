@@ -4,7 +4,7 @@ import {
   extractInvoice,
   getInvoices,
   saveInvoice,
-  testInvoiceExtraction,
+  // testInvoiceExtraction,
   getInvoiceById,
   updateInvoice,
   deleteInvoice,
@@ -14,7 +14,7 @@ import { upload } from "../middleware/uploadMiddleware.js";
 
 const router = express.Router();
 
-router.post("/test", testInvoiceExtraction);
+// router.post("/test", testInvoiceExtraction);
 
 router.post(
   "/extract",

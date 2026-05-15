@@ -5,6 +5,9 @@ import dotenv from "dotenv";
 import invoiceRoutes from "./routes/invoiceRoutes.js";
 import connectDB from "./config/db.js";
 
+import cron from "node-cron";
+import { cleanupUploads } from "./services/cleanupService.js";
+
 
 dotenv.config();
 
@@ -17,6 +20,13 @@ app.use("/api/invoice", invoiceRoutes);
 
 app.get("/", (req, res) => {
   res.send("Backend Running");
+});
+
+// Run every 30 minutes
+cron.schedule("*/30 * * * *", () => {
+  console.log("Running uploads cleanup...");
+
+  cleanupUploads();
 });
 
 const PORT = 5000;

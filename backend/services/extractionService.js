@@ -3,6 +3,7 @@ import fs from "fs";
 import { runAIExtraction } from "./aiRouter.js";
 
 import { buildInvoicePrompt } from "../config/invoicePrompt.js";
+import { scoreExtraction } from "./extractionScoringService.js";
 
 /*
 ===========================================================
@@ -22,10 +23,7 @@ Controller should ONLY call this service.
 ===========================================================
 */
 
-export const processInvoiceExtraction = async ({
-  filePath,
-  mimeType,
-}) => {
+export const processInvoiceExtraction = async ({ filePath, mimeType }) => {
   try {
     // validate file
     if (!filePath || !fs.existsSync(filePath)) {
@@ -33,7 +31,7 @@ export const processInvoiceExtraction = async ({
     }
 
     // convert file to base64
-    const fileBuffer = fs.readFileSync(filePath);
+    const fileBuffer = await fs.promises.readFile(filePath);
 
     const base64File = fileBuffer.toString("base64");
 
@@ -51,13 +49,17 @@ export const processInvoiceExtraction = async ({
     if (!extractionResult.success) {
       throw new Error(extractionResult.error);
     }
+    const extractionScore = scoreExtraction(extractionResult.data);
 
     return {
       success: true,
 
       data: extractionResult.data,
 
-      metadata: extractionResult.metadata,
+      metadata: {
+        ...extractionResult.metadata,
+        extractionScore,
+      },
     };
   } catch (error) {
     console.log("EXTRACTION SERVICE ERROR:");

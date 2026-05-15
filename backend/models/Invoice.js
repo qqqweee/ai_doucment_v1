@@ -1,56 +1,137 @@
 import mongoose from "mongoose";
 
-const invoiceFieldSchema =
-  new mongoose.Schema(
-    {
-      value: {
+const invoiceFieldSchema = new mongoose.Schema(
+  {
+    value: {
+      type: String,
+      default: null,
+    },
+
+    confidence: {
+      type: Number,
+      default: 0,
+    },
+
+    bbox: {
+      type: [Number],
+      default: null,
+    },
+  },
+  { _id: false }
+);
+
+const lineItemSchema = new mongoose.Schema(
+  {
+    description: invoiceFieldSchema,
+
+    quantity: invoiceFieldSchema,
+
+    unitPrice: invoiceFieldSchema,
+
+    amount: invoiceFieldSchema,
+  },
+  { _id: false }
+);
+
+const attemptSchema = new mongoose.Schema(
+  {
+    model: {
+      type: String,
+      default: "",
+    },
+
+    status: {
+      type: String,
+      default: "",
+    },
+
+    errorType: {
+      type: String,
+      default: "",
+    },
+
+    reason: {
+      type: String,
+      default: "",
+    },
+  },
+  { _id: false }
+);
+
+const invoiceSchema = new mongoose.Schema(
+  {
+    invoiceNumber: invoiceFieldSchema,
+
+    vendor: invoiceFieldSchema,
+
+    invoiceDate: invoiceFieldSchema,
+
+    dueDate: invoiceFieldSchema,
+
+    subtotal: invoiceFieldSchema,
+
+    tax: invoiceFieldSchema,
+
+    totalAmount: invoiceFieldSchema,
+
+    currency: invoiceFieldSchema,
+
+    paymentMethod: invoiceFieldSchema,
+
+    lineItems: {
+      type: [lineItemSchema],
+      default: [],
+    },
+
+    isInvoice: {
+      type: Boolean,
+      default: true,
+    },
+
+    imageUrl: {
+      type: String,
+      default: "",
+    },
+
+    cloudinaryId: {
+      type: String,
+      default: "",
+    },
+
+    metadata: {
+      modelUsed: {
         type: String,
-        default: "",
+        default: null,
       },
 
-      bbox: {
-        type: [Number],
+      executionTime: {
+        type: Number,
+        default: 0,
+      },
+
+      extractionScore: {
+        extractionScore: {
+          type: Number,
+          default: 0,
+        },
+
+        extractionQuality: {
+          type: String,
+          default: "unknown",
+        },
+      },
+
+      attempts: {
+        type: [attemptSchema],
         default: [],
       },
     },
-    { _id: false }
-  );
+  },
+  {
+    timestamps: true,
+  }
+);
 
-const invoiceSchema =
-  new mongoose.Schema(
-    {
-      invoiceNumber:
-        invoiceFieldSchema,
-
-      vendor:
-        invoiceFieldSchema,
-
-      date: invoiceFieldSchema,
-
-      totalAmount:
-        invoiceFieldSchema,
-
-      confidence: {
-        type: String,
-        default: "",
-      },
-
-      imageUrl: {
-        type: String,
-        default: "",
-      },
-
-      cloudinaryId: {
-        type: String,
-        default: "",
-      },
-    },
-    {
-      timestamps: true,
-    }
-  );
-
-// Prevent duplicate invoices
 invoiceSchema.index(
   {
     "invoiceNumber.value": 1,
@@ -58,6 +139,7 @@ invoiceSchema.index(
   },
   {
     unique: true,
+    sparse: true,
   }
 );
 
