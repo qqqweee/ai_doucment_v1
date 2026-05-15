@@ -9,7 +9,7 @@ const invoiceFieldSchema = new mongoose.Schema(
 
     confidence: {
       type: Number,
-      default: 0,
+      default: null,
     },
 
     bbox: {
@@ -60,6 +60,12 @@ const attemptSchema = new mongoose.Schema(
 
 const invoiceSchema = new mongoose.Schema(
   {
+    sourceType: {
+      type: String,
+      enum: ["ai", "manual"],
+      default: "ai",
+    },
+
     invoiceNumber: invoiceFieldSchema,
 
     vendor: invoiceFieldSchema,

@@ -16,13 +16,9 @@ const router = express.Router();
 
 // router.post("/test", testInvoiceExtraction);
 
-router.post(
-  "/extract",
-  upload.single("invoice"),
-  extractInvoice
-);
+router.post("/extract", upload.single("invoice"), extractInvoice);
 
-router.post("/save", saveInvoice);
+router.post("/save", upload.single("image"), saveInvoice);
 
 router.get("/", getInvoices);
 

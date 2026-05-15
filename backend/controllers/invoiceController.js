@@ -70,8 +70,26 @@ export const extractInvoice = async (req, res) => {
 export const saveInvoice = async (req, res) => {
   try {
     const { invoiceData, metadata, tempImagePath } = req.body;
+    let invoiceData = {};
 
-    if (!invoiceData) {
+    // Manual flow
+    if (req.body.invoiceData) {
+      invoiceData = JSON.parse(req.body.invoiceData);
+    }
+
+    // AI flow
+    else {
+      const { tempImagePath, ...rest } = req.body;
+
+      invoiceData = {
+        ...rest,
+        tempImagePath,
+      };
+    }
+
+    const { tempImagePath, ...cleanData } = invoiceData;
+
+    if (!cleanData) {
       return res.status(400).json({
         success: false,
         message: "Invoice data is required",
@@ -81,14 +99,27 @@ export const saveInvoice = async (req, res) => {
     let imageUrl = "";
     let cloudinaryId = "";
 
-    if (tempImagePath) {
+    // Manual upload flow
+    if (req.file?.path) {
+      const uploadedImage = await uploadToCloudinary(req.file.path);
+
+      imageUrl = uploadedImage.imageUrl;
+
+      cloudinaryId = uploadedImage.cloudinaryId;
+
+      if (fs.existsSync(req.file.path)) {
+        fs.unlinkSync(req.file.path);
+      }
+    }
+
+    // AI extraction flow
+    else if (tempImagePath) {
       const uploadedImage = await uploadToCloudinary(tempImagePath);
 
       imageUrl = uploadedImage.imageUrl;
 
       cloudinaryId = uploadedImage.cloudinaryId;
 
-      // delete temp local file
       if (fs.existsSync(tempImagePath)) {
         fs.unlinkSync(tempImagePath);
       }
@@ -98,6 +129,9 @@ export const saveInvoice = async (req, res) => {
       ...invoiceData,
 
       metadata: metadata || {},
+      sourceType: cleanData.sourceType || "ai",
+
+      ...cleanData,
 
       imageUrl,
 
