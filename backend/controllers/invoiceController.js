@@ -69,27 +69,9 @@ export const extractInvoice = async (req, res) => {
 
 export const saveInvoice = async (req, res) => {
   try {
-    const { invoiceData, metadata, tempImagePath } = req.body;
-    let invoiceData = {};
+    const { tempImagePath, ...invoiceData } = req.body;
 
-    // Manual flow
-    if (req.body.invoiceData) {
-      invoiceData = JSON.parse(req.body.invoiceData);
-    }
-
-    // AI flow
-    else {
-      const { tempImagePath, ...rest } = req.body;
-
-      invoiceData = {
-        ...rest,
-        tempImagePath,
-      };
-    }
-
-    const { tempImagePath, ...cleanData } = invoiceData;
-
-    if (!cleanData) {
+    if (!invoiceData) {
       return res.status(400).json({
         success: false,
         message: "Invoice data is required",
@@ -99,27 +81,14 @@ export const saveInvoice = async (req, res) => {
     let imageUrl = "";
     let cloudinaryId = "";
 
-    // Manual upload flow
-    if (req.file?.path) {
-      const uploadedImage = await uploadToCloudinary(req.file.path);
-
-      imageUrl = uploadedImage.imageUrl;
-
-      cloudinaryId = uploadedImage.cloudinaryId;
-
-      if (fs.existsSync(req.file.path)) {
-        fs.unlinkSync(req.file.path);
-      }
-    }
-
-    // AI extraction flow
-    else if (tempImagePath) {
+    if (tempImagePath) {
       const uploadedImage = await uploadToCloudinary(tempImagePath);
 
       imageUrl = uploadedImage.imageUrl;
 
       cloudinaryId = uploadedImage.cloudinaryId;
 
+      // delete temp local file
       if (fs.existsSync(tempImagePath)) {
         fs.unlinkSync(tempImagePath);
       }
@@ -128,11 +97,6 @@ export const saveInvoice = async (req, res) => {
     const savedInvoice = await Invoice.create({
       ...invoiceData,
 
-      metadata: metadata || {},
-      sourceType: cleanData.sourceType || "ai",
-
-      ...cleanData,
-
       imageUrl,
 
       cloudinaryId,
@@ -140,16 +104,13 @@ export const saveInvoice = async (req, res) => {
 
     return res.status(201).json({
       success: true,
-
       message: "Invoice saved successfully",
-
       data: savedInvoice,
     });
   } catch (error) {
     if (error.code === 11000) {
       return res.status(400).json({
         success: false,
-
         message: "Invoice already exists",
       });
     }
@@ -158,7 +119,6 @@ export const saveInvoice = async (req, res) => {
 
     return res.status(500).json({
       success: false,
-
       message: error.message,
     });
   }
@@ -300,6 +260,50 @@ export const deleteInvoice = async (req, res) => {
       message: "Invoice deleted successfully",
     });
   } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
+export const saveManualInvoice = async (req, res) => {
+  try {
+    const invoiceData = JSON.parse(req.body.invoiceData);
+
+    let imageUrl = "";
+    let cloudinaryId = "";
+
+    if (req.file?.path) {
+      const uploadedImage = await uploadToCloudinary(req.file.path);
+
+      imageUrl = uploadedImage.imageUrl;
+
+      cloudinaryId = uploadedImage.cloudinaryId;
+
+      if (fs.existsSync(req.file.path)) {
+        fs.unlinkSync(req.file.path);
+      }
+    }
+
+    const savedInvoice = await Invoice.create({
+      sourceType: "manual",
+
+      ...invoiceData,
+
+      imageUrl,
+
+      cloudinaryId,
+    });
+
+    return res.status(201).json({
+      success: true,
+      message: "Manual invoice saved successfully",
+      data: savedInvoice,
+    });
+  } catch (error) {
+    console.log(error);
+
     return res.status(500).json({
       success: false,
       message: error.message,

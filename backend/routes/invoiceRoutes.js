@@ -8,6 +8,7 @@ import {
   getInvoiceById,
   updateInvoice,
   deleteInvoice,
+  saveManualInvoice,
 } from "../controllers/invoiceController.js";
 
 import { upload } from "../middleware/uploadMiddleware.js";
@@ -19,6 +20,7 @@ const router = express.Router();
 router.post("/extract", upload.single("invoice"), extractInvoice);
 
 router.post("/save", upload.single("image"), saveInvoice);
+router.post("/save-manual", upload.single("image"), saveManualInvoice);
 
 router.get("/", getInvoices);
 

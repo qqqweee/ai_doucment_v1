@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { saveInvoice } from "../services/invoiceApi";
+import { saveManualInvoice } from "../services/invoiceApi";
 
 export default function ManualInvoiceForm() {
   const [formData, setFormData] = useState({
@@ -82,7 +82,7 @@ export default function ManualInvoiceForm() {
         submitData.append("image", formData.image);
       }
 
-      await saveInvoice(submitData);
+      await saveManualInvoice(submitData);
 
       alert("Invoice saved successfully");
 
@@ -117,16 +117,14 @@ export default function ManualInvoiceForm() {
         >
           <div className="relative group">
             <label
-              className="
-                absolute left-3 px-1 bg-white text-sm text-gray-600
-                transition-all duration-200
-                top-3
-                group-hover:-top-2
-                group-hover:text-xs
+              className={`
+                absolute left-3 px-1 text-sm text-gray-600
+                transition-all duration-200 z-10
+                ${formData.invoiceNumber ? "-top-2 text-xs bg-white" : "top-3"}
                 group-focus-within:-top-2
                 group-focus-within:text-xs
-                z-10
-              "
+                group-focus-within:bg-white
+              `}
             >
               Invoice Number
             </label>
@@ -142,16 +140,14 @@ export default function ManualInvoiceForm() {
 
           <div className="relative group">
             <label
-              className="
-                absolute left-3 px-1 bg-white text-sm text-gray-600
-                transition-all duration-200
-                top-3
-                group-hover:-top-2
-                group-hover:text-xs
+              className={`
+                absolute left-3 px-1 text-sm text-gray-600
+                transition-all duration-200 z-10
+                ${formData.vendor ? "-top-2 text-xs bg-white" : "top-3"}
                 group-focus-within:-top-2
                 group-focus-within:text-xs
-                z-10
-              "
+                group-focus-within:bg-white
+              `}
             >
               Vendor
             </label>
@@ -195,16 +191,14 @@ export default function ManualInvoiceForm() {
 
           <div className="relative group">
             <label
-              className="
-                absolute left-3 px-1 bg-white text-sm text-gray-600
-                transition-all duration-200
-                top-3
-                group-hover:-top-2
-                group-hover:text-xs
+              className={`
+                absolute left-3 px-1 text-sm text-gray-600
+                transition-all duration-200 z-10
+                ${formData.subtotal ? "-top-2 text-xs bg-white" : "top-3"}
                 group-focus-within:-top-2
                 group-focus-within:text-xs
-                z-10
-              "
+                group-focus-within:bg-white
+              `}
             >
               Subtotal
             </label>
@@ -220,16 +214,14 @@ export default function ManualInvoiceForm() {
 
           <div className="relative group">
             <label
-              className="
-                absolute left-3 px-1 bg-white text-sm text-gray-600
-                transition-all duration-200
-                top-3
-                group-hover:-top-2
-                group-hover:text-xs
+              className={`
+                absolute left-3 px-1 text-sm text-gray-600
+                transition-all duration-200 z-10
+                ${formData.tax ? "-top-2 text-xs bg-white" : "top-3"}
                 group-focus-within:-top-2
                 group-focus-within:text-xs
-                z-10
-              "
+                group-focus-within:bg-white
+              `}
             >
               Tax
             </label>
@@ -245,16 +237,14 @@ export default function ManualInvoiceForm() {
 
           <div className="relative group">
             <label
-              className="
-                absolute left-3 px-1 bg-white text-sm text-gray-600
-                transition-all duration-200
-                top-3
-                group-hover:-top-2
-                group-hover:text-xs
-                group-focus-within:-top-2
-                group-focus-within:text-xs
-                z-10
-              "
+              className={`
+              absolute left-3 px-1 text-sm text-gray-600
+              transition-all duration-200 z-10
+              ${formData.totalAmount ? "-top-2 text-xs bg-white" : "top-3"}
+              group-focus-within:-top-2
+              group-focus-within:text-xs
+              group-focus-within:bg-white
+            `}
             >
               Total Amount
             </label>
@@ -270,16 +260,14 @@ export default function ManualInvoiceForm() {
 
           <div className="relative group">
             <label
-              className="
-                absolute left-3 px-1 bg-white text-sm text-gray-600
-                transition-all duration-200
-                top-3
-                group-hover:-top-2
-                group-hover:text-xs
-                group-focus-within:-top-2
-                group-focus-within:text-xs
-                z-10
-              "
+              className={`
+              absolute left-3 px-1 text-sm text-gray-600
+              transition-all duration-200 z-10
+              ${formData.currency ? "-top-2 text-xs bg-white" : "top-3"}
+              group-focus-within:-top-2
+              group-focus-within:text-xs
+              group-focus-within:bg-white
+            `}
             >
               Currency
             </label>
@@ -295,16 +283,14 @@ export default function ManualInvoiceForm() {
 
           <div className="relative group">
             <label
-              className="
-                absolute left-3 px-1 bg-white text-sm text-gray-600
-                transition-all duration-200
-                top-3
-                group-hover:-top-2
-                group-hover:text-xs
+              className={`
+                absolute left-3 px-1 text-sm text-gray-600
+                transition-all duration-200 z-10
+                ${formData.paymentMethod ? "-top-2 text-xs bg-white" : "top-3"}
                 group-focus-within:-top-2
                 group-focus-within:text-xs
-                z-10
-              "
+                group-focus-within:bg-white
+              `}
             >
               Payment Method
             </label>

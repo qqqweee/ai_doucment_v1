@@ -49,3 +49,12 @@ export const deleteInvoice = async (id) => {
 
   return response.data;
 };
+
+export const saveManualInvoice = async (formData) => {
+  const response = await axios.post(
+    "http://localhost:5000/api/invoice/save-manual",
+    formData,
+  );
+
+  return response.data;
+};

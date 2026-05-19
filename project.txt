@@ -1,49 +1,49 @@
-AI DOCUMENT AUTOMATION PROJECT
-==============================
+# AI DOCUMENT AUTOMATION PROJECT
 
-PROJECT TYPE
-------------
+## PROJECT TYPE
+
 AI-powered invoice/document extraction and automation platform.
 
-STACK
------
-Frontend:
-- React.js
-- Tailwind CSS
-- Axios
+---
 
-Backend:
-- Node.js
-- Express.js
-- MongoDB
-- Mongoose
+# STACK
 
-AI / OCR:
-- Gemini API
-- Multi-model extraction routing
+## Frontend
 
-Storage:
-- Cloudinary
-- Local uploads support
+* React.js
+* Tailwind CSS
+* Axios
 
-AUTH:
-- Planned / optional future integration
+## Backend
 
---------------------------------------------------
+* Node.js
+* Express.js
+* MongoDB
+* Mongoose
 
-CURRENT ARCHITECTURE
---------------------
+## AI / OCR
 
-Backend Flow:
+* Gemini API
+* Multi-model extraction routing
+
+## Storage
+
+* Cloudinary
+* Local uploads support
+
+---
+
+# CURRENT ARCHITECTURE
+
+## Backend Flow
+
 Controller
-  ->
-extractionService
-  ->
-aiRouter
-  ->
-provider services (Gemini)
+→ extractionService
+→ aiRouter
+→ provider services (Gemini)
 
-Current Structure:
+## Current Structure
+
 backend/
 ├── config
 ├── controllers
@@ -57,67 +57,114 @@ backend/
 ├── package.json
 └── package-lock.json
 
---------------------------------------------------
+---
 
-COMPLETED FEATURES
-------------------
+# COMPLETED FEATURES
 
-CORE
-----
+## CORE
+
 [DONE]
-- Invoice upload flow
-- Invoice extraction
-- Invoice save/update/delete
-- MongoDB integration
-- Cloudinary image save
-- Invoice preview system
-- Invoice details page
-- Dashboard invoice listing
 
-FRONTEND
---------
-[DONE]
-- Responsive invoice UI
-- Invoice preview panel
-- Extracted fields form
-- Active field highlighting
-- Dashboard table
-- Pagination
-- Search functionality
-- Save/update invoice flow
-- Delete invoice flow
+* Invoice upload flow
+* Invoice extraction
+* Invoice save/update/delete
+* MongoDB integration
+* Cloudinary image save
+* Invoice preview system
+* Invoice details page
+* Dashboard invoice listing
+* Manual invoice creation system
+* Manual invoice image upload
+* AI/manual invoice separation
 
-AI EXTRACTION
--------------
-[DONE]
-- Gemini extraction integration
-- Structured extraction schema
-- AI router system
-- Multi-model fallback
-- Metadata tracking
-- Execution time tracking
-- Extraction score system
-- Extraction quality system
+## FRONTEND
 
-HIGHLIGHT SYSTEM
-----------------
 [DONE]
-- Bounding box extraction
-- Coordinate-based highlighting
-- Dynamic scaling system
-- Responsive bbox rendering
-- Original-image rendering strategy
+
+* Responsive invoice UI
+* Invoice preview panel
+* Extracted fields form
+* Active field highlighting
+* Dashboard table
+* Pagination
+* Search functionality
+* Save/update invoice flow
+* Delete invoice flow
+* ManualInvoiceForm page
+* Floating label form UI
+* Manual invoice upload flow
+
+## AI EXTRACTION
+
+[DONE]
+
+* Gemini extraction integration
+* Structured extraction schema
+* AI router system
+* Multi-model fallback
+* Metadata tracking
+* Execution time tracking
+* Extraction score system
+* Extraction quality system
+
+## HIGHLIGHT SYSTEM
+
+[DONE]
+
+* Bounding box extraction
+* Coordinate-based highlighting
+* Dynamic scaling system
+* Responsive bbox rendering
+* Original-image rendering strategy
 
 IMPORTANT DECISION:
-- No normalized image preprocessing
-- AI receives original image
-- Frontend renders original image
-- Bboxes remain relative to original image
 
---------------------------------------------------
+* No normalized image preprocessing
+* AI receives original image
+* Frontend renders original image
+* Bboxes remain relative to original image
 
-CURRENT STANDARDIZED SCHEMA
----------------------------
+---
+
+# MANUAL INVOICE SYSTEM
+
+[DONE]
+
+* Separate manual invoice save route
+* Separate manual invoice controller
+* Same Invoice schema reuse
+* Same MongoDB collection reuse
+* Manual image upload support
+* Direct Cloudinary upload flow
+* sourceType differentiation
+
+## sourceType
+
+* ai
+* manual
+
+## Manual Flow
+
+Frontend:
+ManualInvoiceForm.jsx
+→ FormData
+→ /save-manual
+→ Cloudinary upload
+→ MongoDB save
+
+## AI Flow
+
+FileUpload.jsx
+→ /extract
+→ extraction pipeline
+→ tempImagePath
+→ /save
+→ Cloudinary upload
+→ MongoDB save
+
+---
+
+# CURRENT STANDARDIZED SCHEMA
 
 invoiceNumber
 vendor
@@ -130,173 +177,189 @@ currency
 paymentMethod
 lineItems
 metadata
+sourceType
 
-Line Item Structure:
-- description
-- quantity
-- unitPrice
-- amount
+## Line Item Structure
 
-Field Structure:
+* description
+* quantity
+* unitPrice
+* amount
+
+## Field Structure
+
 {
-  value,
-  confidence,
-  bbox
+value,
+confidence,
+bbox
 }
 
---------------------------------------------------
+---
 
-CURRENT MODEL STRATEGY
-----------------------
+# CURRENT MODEL STRATEGY
 
-PRIMARY:
-- gemini-3-preview
+## PRIMARY
 
-SECONDARY:
-- gemini-3.1-flash-lite
+* gemini-3-preview
 
-EMERGENCY FALLBACK:
-- gemini-2.5-flash-lite
+## SECONDARY
 
-OBSERVATIONS:
-- Gemini 3 preview gives best extraction quality
-- 3.1 flash-lite performs better than 2.5 series
-- 2.5 models mainly useful as fallback
+* gemini-3.1-flash-lite
 
---------------------------------------------------
+## EMERGENCY FALLBACK
 
-CURRENT METADATA SYSTEM
------------------------
+* gemini-2.5-flash-lite
+
+## OBSERVATIONS
+
+* Gemini 3 preview gives best extraction quality
+* 3.1 flash-lite performs better than 2.5 series
+* 2.5 models mainly useful as fallback
+
+---
+
+# CURRENT METADATA SYSTEM
 
 metadata:
 {
-  modelUsed,
-  executionTime,
-  attempts,
-  extractionScore
+modelUsed,
+executionTime,
+attempts,
+extractionScore
 }
 
-attempts:
-- model
-- status
-- errorType
-- reason
+## attempts
 
-extractionScore:
+* model
+* status
+* errorType
+* reason
+
+## extractionScore
+
 {
-  extractionScore,
-  extractionQuality
+extractionScore,
+extractionQuality
 }
 
---------------------------------------------------
+---
 
-RECENTLY FIXED ISSUES
----------------------
+# RECENTLY FIXED ISSUES
 
 [DONE]
-- scoreExtraction undefined error
-- frontend schema mismatch
-- invoiceDate vs date inconsistency
-- metadata confidence rendering
-- confidence bar showing 0%
-- bbox scaling mismatch
-- InvoiceDetails metadata passing issue
 
---------------------------------------------------
+* scoreExtraction undefined error
+* frontend schema mismatch
+* invoiceDate vs date inconsistency
+* metadata confidence rendering
+* confidence bar showing 0%
+* bbox scaling mismatch
+* InvoiceDetails metadata passing issue
+* Manual invoice save flow
+* Manual image upload integration
+* Mixed AI/manual save conflicts
 
-KNOWN REMAINING IMPROVEMENTS
-----------------------------
+---
+
+# KNOWN REMAINING IMPROVEMENTS
 
 [NEEDS IMPROVEMENT]
-- Dashboard schema consistency audit
-- Extraction confidence intelligence
-- Invalid invoice detection
-- Better line item normalization
-- Retry intelligence
-- OCR fallback integration
-- Multi-page invoice support
-- Analytics dashboard
-- Model performance analytics
-- Caching layer
-- Async extraction queue
-- Rate limit handling
 
---------------------------------------------------
+* Dashboard schema consistency audit
+* Extraction confidence intelligence
+* Invalid invoice detection
+* Better line item normalization
+* Retry intelligence
+* OCR fallback integration
+* Multi-page invoice support
+* Analytics dashboard
+* Model performance analytics
+* Caching layer
+* Async extraction queue
+* Rate limit handling
 
-CURRENT PROJECT PHASE
----------------------
+---
 
-PHASE 1
+# CURRENT PROJECT PHASE
+
+## PHASE 1
+
 [DONE]
 Core extraction refactor
 
-PHASE 2
+## PHASE 2
+
 [IN PROGRESS]
 Extraction intelligence
 
-PHASE 3
+## PHASE 3
+
 [PARTIALLY DONE]
 Highlight system improvements
 
-PHASE 4
-[NOT STARTED]
+## PHASE 4
+
+[PARTIALLY STARTED]
 Production optimization & analytics
 
---------------------------------------------------
+---
 
-IMPORTANT PROJECT PRINCIPLES
-----------------------------
+# IMPORTANT PROJECT PRINCIPLES
 
-- Product-focused architecture
-- Avoid overengineering
-- Stable practical UX preferred
-- Incremental highlight improvements only
-- Keep extraction schema standardized
-- Preserve working frontend highlight behavior
-- Maintain modular backend architecture
+* Product-focused architecture
+* Avoid overengineering
+* Stable practical UX preferred
+* Incremental highlight improvements only
+* Keep extraction schema standardized
+* Preserve working frontend highlight behavior
+* Maintain modular backend architecture
 
---------------------------------------------------
+---
 
-CURRENT PRIORITY
-----------------
+# CURRENT PRIORITY
 
 NEXT BEST FEATURES:
+
 1. Extraction intelligence
 2. Analytics dashboard
 3. Retry intelligence
 4. OCR fallback
 5. Model performance tracking
 
---------------------------------------------------
+---
 
-GIT STRATEGY
-------------
+# GIT STRATEGY
 
 main
-- stable production-safe branch
+
+* stable production-safe branch
 
 feature/*
-- experimentation and isolated features
 
---------------------------------------------------
+* experimentation and isolated features
 
-PROJECT STATUS
---------------
+---
 
-Overall State:
-- Strong foundational architecture completed
-- Extraction pipeline functioning correctly
-- Highlight system operational
-- Multi-model routing operational
-- Frontend/backend integration mostly stable
+# PROJECT STATUS
+
+## Overall State
+
+* Strong foundational architecture completed
+* Extraction pipeline functioning correctly
+* Highlight system operational
+* Multi-model routing operational
+* Manual invoice system operational
+* Frontend/backend integration stable
 
 Project has moved beyond:
-- basic CRUD
-- simple dashboard work
-- beginner extraction setup
+
+* basic CRUD
+* simple dashboard work
+* beginner extraction setup
 
 Project is now entering:
-- extraction intelligence
-- production reliability
-- analytics
-- advanced AI workflow optimization
+
+* extraction intelligence
+* production reliability
+* analytics
+* advanced AI workflow optimization
