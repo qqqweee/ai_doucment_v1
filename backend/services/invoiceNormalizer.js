@@ -1,4 +1,36 @@
-// services/invoiceNormalizer.js
+// // services/invoiceNormalizer.js
+// function sanitizeBBox(bbox) {
+//   if (!Array.isArray(bbox) || bbox.length !== 4) {
+//     return null;
+//   }
+
+//   const [x1, y1, x2, y2] = bbox.map(Number);
+
+//   // invalid numbers
+//   if ([x1, y1, x2, y2].some(isNaN)) {
+//     return null;
+//   }
+//   if (x1 < 0 || y1 < 0 || x2 < 0 || y2 < 0) {
+//     return null;
+//   }
+//   if (x2 <= x1 || y2 <= y1) {
+//   return null;
+// }
+//   const width = x2 - x1;
+//   const height = y2 - y1;
+
+//   // impossible bbox
+//   if (width <= 5 || height <= 5) {
+//     return null;
+//   }
+
+//   // absurd bbox
+//   if (width > 5000 || height > 5000) {
+//     return null;
+//   }
+
+//   return [x1, y1, x2, y2];
+// }
 
 function normalizeString(value) {
   if (value === null || value === undefined) {

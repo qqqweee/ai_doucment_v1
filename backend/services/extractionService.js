@@ -4,6 +4,7 @@ import { runAIExtraction } from "./aiRouter.js";
 
 import { buildInvoicePrompt } from "../config/invoicePrompt.js";
 import { scoreExtraction } from "./extractionScoringService.js";
+import { validateInvoiceData } from "./validationService.js";
 
 /*
 ===========================================================
@@ -49,7 +50,9 @@ export const processInvoiceExtraction = async ({ filePath, mimeType }) => {
     if (!extractionResult.success) {
       throw new Error(extractionResult.error);
     }
-    const extractionScore = scoreExtraction(extractionResult.data);
+    const extractionMetrics = scoreExtraction(extractionResult.data);
+
+    const validationResult = validateInvoiceData(extractionResult.data);
 
     return {
       success: true,
@@ -58,8 +61,17 @@ export const processInvoiceExtraction = async ({ filePath, mimeType }) => {
 
       metadata: {
         ...extractionResult.metadata,
-        extractionScore,
+
+        extractionScore: {
+          extractionScore: extractionMetrics.extractionScore,
+
+          extractionQuality: extractionMetrics.extractionQuality,
+        },
+
+        confidenceScore: extractionMetrics.confidenceScore,
       },
+
+      validation: validationResult,
     };
   } catch (error) {
     console.log("EXTRACTION SERVICE ERROR:");

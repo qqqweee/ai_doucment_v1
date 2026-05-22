@@ -4,9 +4,7 @@ import dotenv from "dotenv";
 
 dotenv.config();
 
-const genAI = new GoogleGenerativeAI(
-  process.env.GEMINI_API_KEY
-);
+const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 
 export const generateGeminiResponse = async ({
   modelName,
@@ -41,7 +39,11 @@ export const generateGeminiResponse = async ({
       throw new Error("EMPTY_RESPONSE");
     }
 
-    return text;
+    return {
+      text,
+
+      usageMetadata: response.usageMetadata || {},
+    };
   } catch (error) {
     console.log("GEMINI SERVICE ERROR:");
 

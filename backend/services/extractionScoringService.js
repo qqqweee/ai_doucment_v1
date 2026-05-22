@@ -9,7 +9,7 @@ function getFieldScore(field) {
     score += 50;
   }
 
-  if (field.bbox) {
+  if (field?.bbox?.length) {
     score += 20;
   }
 
@@ -23,8 +23,10 @@ export function scoreExtraction(data) {
     return {
       extractionScore: 0,
       extractionQuality: "not_invoice",
+      confidenceScore: 0,
     };
   }
+
   const fields = [
     data.invoiceNumber,
     data.vendor,
@@ -48,8 +50,13 @@ export function scoreExtraction(data) {
     extractionQuality = "fair";
   }
 
+  const confidenceScore = Math.min(100, Math.max(0, Math.round(averageScore)));
+
   return {
     extractionScore: averageScore,
+
     extractionQuality,
+
+    confidenceScore,
   };
 }

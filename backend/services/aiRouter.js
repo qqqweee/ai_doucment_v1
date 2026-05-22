@@ -4,17 +4,17 @@ import { normalizeInvoiceData } from "./invoiceNormalizer.js";
 
 const MODELS = [
   "gemini-3.1-flash-lite",
+  "gemini-3-flash-preview",
   "gemini-2.5-flash",
   "gemini-2.5-flash-lite",
-  "gemini-3-flash-preview",
 ];
 
-const EXTRACTION_CONFIG = {
-  temperature: 0,
-  topP: 0.1,
-  topK: 1,
-  maxOutputTokens: 8192,
-};
+// const EXTRACTION_CONFIG = {
+//   temperature: 0,
+//   topP: 0.1,
+//   topK: 1,
+//   maxOutputTokens: 8192,
+// };
 
 function extractJson(text) {
   const jsonMatch = text.match(/\{[\s\S]*\}/);
@@ -50,7 +50,8 @@ function cleanJsonResponse(text) {
 }
 
 function classifyError(error) {
-  const message = error.message?.toLowerCase() || "";
+  const message =
+    error.message?.toLowerCase() || "";
 
   if (message.includes("429")) {
     return "RATE_LIMIT_ERROR";
@@ -71,45 +72,98 @@ function classifyError(error) {
   return "UNKNOWN_ERROR";
 }
 
+function calculateEstimatedCost({
+  tokenUsage,
+  model,
+}) {
+  const pricing = {
+    "gemini-3.1-flash-lite": 0.000001,
+    "gemini-2.5-flash": 0.000002,
+    "gemini-2.5-flash-lite": 0.0000008,
+    "gemini-3-flash-preview": 0.000003,
+  };
+
+  return Number(
+    (
+      (tokenUsage || 0) *
+      (pricing[model] || 0)
+    ).toFixed(6)
+  );
+}
+
 export const runAIExtraction = async ({
   prompt,
   fileData,
   mimeType,
 }) => {
-  const startTime = Date.now();
+  const overallStartTime = Date.now();
 
   const attempts = [];
 
-  for (const modelName of MODELS) {
+  for (let i = 0; i < MODELS.length; i++) {
+    const modelName = MODELS[i];
+
+    const modelStartTime = Date.now();
+
     try {
       console.log(`Trying model: ${modelName}`);
 
-      const rawResponse = await generateGeminiResponse({
-        modelName,
-        prompt,
-        fileData,
-        mimeType,
-        generationConfig: EXTRACTION_CONFIG,
-      });
+      const rawResponse =
+        await generateGeminiResponse({
+          modelName,
+          prompt,
+          fileData,
+          mimeType,
+        });
+
+      const modelExecutionTime =
+        Date.now() - modelStartTime;
 
       const parsedResponse =
-        cleanJsonResponse(rawResponse);
+        cleanJsonResponse(rawResponse.text);
 
       const validatedResponse =
-        validateExtractionResponse(parsedResponse);
+        validateExtractionResponse(
+          parsedResponse
+        );
 
       const normalizedResponse =
-        normalizeInvoiceData(validatedResponse);
+        normalizeInvoiceData(
+          validatedResponse
+        );
 
-      const executionTime = Date.now() - startTime;
+      const tokenUsage =
+        rawResponse?.usageMetadata
+          ?.totalTokenCount || 0;
+
+      const estimatedCost =
+        calculateEstimatedCost({
+          tokenUsage,
+          model: modelName,
+        });
 
       attempts.push({
+        provider: "google",
+
         model: modelName,
-        status: "success",
+
+        success: true,
+
+        executionTime:
+          modelExecutionTime,
+
+        tokenUsage,
+
+        estimatedCost,
+
+        retryAttempt: i + 1,
       });
 
-      console.log(`success`);
+      const totalExecutionTime =
+        Date.now() -
+        overallStartTime;
 
+      console.log("SUCCESS");
 
       return {
         success: true,
@@ -118,33 +172,64 @@ export const runAIExtraction = async ({
 
         metadata: {
           modelUsed: modelName,
-          executionTime,
+
+          executionTime:
+            totalExecutionTime,
+
           attempts,
+
+          tokenUsage,
+
+          estimatedCost,
         },
 
         error: null,
       };
     } catch (error) {
-      const errorType = classifyError(error);
+      const modelExecutionTime =
+        Date.now() - modelStartTime;
 
-      console.log(`FAILED: ${modelName}`);
+      const errorType =
+        classifyError(error);
+
+      console.log(
+        `FAILED: ${modelName}`
+      );
 
       console.log(error.message);
 
       attempts.push({
+        provider: "google",
+
         model: modelName,
-        status: "failed",
+
+        success: false,
+
+        executionTime:
+          modelExecutionTime,
+
+        tokenUsage: 0,
+
+        estimatedCost: 0,
+
         errorType,
+
         reason: error.message,
+
+        retryAttempt: i + 1,
       });
 
-      if (errorType === "SAFETY_BLOCK") {
+      if (
+        errorType ===
+        "SAFETY_BLOCK"
+      ) {
         break;
       }
     }
   }
 
-  const executionTime = Date.now() - startTime;
+  const totalExecutionTime =
+    Date.now() - overallStartTime;
 
   return {
     success: false,
@@ -153,8 +238,15 @@ export const runAIExtraction = async ({
 
     metadata: {
       modelUsed: null,
-      executionTime,
+
+      executionTime:
+        totalExecutionTime,
+
       attempts,
+
+      tokenUsage: 0,
+
+      estimatedCost: 0,
     },
 
     error: "All AI models failed",

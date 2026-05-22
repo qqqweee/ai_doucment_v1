@@ -9,11 +9,20 @@ export const uploadInvoice = async (formData) => {
   return response.data;
 };
 
-export const saveInvoice = async ({ invoiceData, metadata, imagePath }) => {
+export const saveInvoice = async ({
+  invoiceData,
+  metadata,
+  tempImagePath,
+  validation,
+}) => {
   const response = await axios.post("http://localhost:5000/api/invoice/save", {
     invoiceData,
+
     metadata,
-    tempImagePath: imagePath,
+
+    tempImagePath,
+
+    validation,
   });
 
   return response.data;

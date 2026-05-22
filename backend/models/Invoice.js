@@ -17,7 +17,7 @@ const invoiceFieldSchema = new mongoose.Schema(
       default: null,
     },
   },
-  { _id: false }
+  { _id: false },
 );
 
 const lineItemSchema = new mongoose.Schema(
@@ -30,19 +30,44 @@ const lineItemSchema = new mongoose.Schema(
 
     amount: invoiceFieldSchema,
   },
-  { _id: false }
+  { _id: false },
 );
 
 const attemptSchema = new mongoose.Schema(
   {
+    provider: {
+      type: String,
+      default: "",
+    },
+
     model: {
       type: String,
       default: "",
     },
 
-    status: {
-      type: String,
-      default: "",
+    success: {
+      type: Boolean,
+      default: false,
+    },
+
+    executionTime: {
+      type: Number,
+      default: 0,
+    },
+
+    tokenUsage: {
+      type: Number,
+      default: 0,
+    },
+
+    estimatedCost: {
+      type: Number,
+      default: 0,
+    },
+
+    retryAttempt: {
+      type: Number,
+      default: 0,
     },
 
     errorType: {
@@ -55,7 +80,7 @@ const attemptSchema = new mongoose.Schema(
       default: "",
     },
   },
-  { _id: false }
+  { _id: false },
 );
 
 const invoiceSchema = new mongoose.Schema(
@@ -115,6 +140,21 @@ const invoiceSchema = new mongoose.Schema(
         default: 0,
       },
 
+      tokenUsage: {
+        type: Number,
+        default: 0,
+      },
+
+      estimatedCost: {
+        type: Number,
+        default: 0,
+      },
+
+      confidenceScore: {
+        type: Number,
+        default: 0,
+      },
+
       extractionScore: {
         extractionScore: {
           type: Number,
@@ -132,10 +172,27 @@ const invoiceSchema = new mongoose.Schema(
         default: [],
       },
     },
+
+    validation: {
+      isValidInvoice: {
+        type: Boolean,
+        default: false,
+      },
+
+      errors: {
+        type: [String],
+        default: [],
+      },
+
+      warnings: {
+        type: [String],
+        default: [],
+      },
+    },
   },
   {
     timestamps: true,
-  }
+  },
 );
 
 invoiceSchema.index(
@@ -146,12 +203,9 @@ invoiceSchema.index(
   {
     unique: true,
     sparse: true,
-  }
+  },
 );
 
-const Invoice = mongoose.model(
-  "Invoice",
-  invoiceSchema
-);
+const Invoice = mongoose.model("Invoice", invoiceSchema);
 
 export default Invoice;

@@ -7,6 +7,7 @@ import connectDB from "./config/db.js";
 
 import cron from "node-cron";
 import { cleanupUploads } from "./services/cleanupService.js";
+import analyticsRoutes from "./routes/analyticsRoutes.js";
 
 
 dotenv.config();
@@ -17,6 +18,7 @@ app.use(cors());
 app.use(express.json());
 
 app.use("/api/invoice", invoiceRoutes);
+app.use("/api/analytics", analyticsRoutes);
 
 app.get("/", (req, res) => {
   res.send("Backend Running");

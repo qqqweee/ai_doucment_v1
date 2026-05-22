@@ -1,5 +1,7 @@
 import { useRef, useState, useEffect, useMemo } from "react";
 
+import { Sparkles, Brain, CheckCircle2 } from "lucide-react";
+
 function InvoiceForm({
   invoiceData,
   setInvoiceData,
@@ -11,16 +13,35 @@ function InvoiceForm({
   metadata,
 }) {
   const imageRef = useRef(null);
-  const [imageSize, setImageSize] = useState({ width: 0, height: 0 });
 
-  // Update sizes whenever the window or image changes
+  const [imageMetrics, setImageMetrics] = useState({
+    renderedWidth: 0,
+    renderedHeight: 0,
+    offsetX: 0,
+    offsetY: 0,
+  });
+
   const updateSize = () => {
-    if (imageRef.current) {
-      setImageSize({
-        width: imageRef.current.clientWidth,
-        height: imageRef.current.clientHeight,
-      });
-    }
+    if (!imageRef.current) return;
+
+    const img = imageRef.current;
+
+    const container = img.parentElement;
+
+    const renderedWidth = img.clientWidth;
+
+    const renderedHeight = img.clientHeight;
+
+    const offsetX = (container.clientWidth - renderedWidth) / 2;
+
+    const offsetY = (container.clientHeight - renderedHeight) / 2;
+
+    setImageMetrics({
+      renderedWidth,
+      renderedHeight,
+      offsetX,
+      offsetY,
+    });
   };
 
   useEffect(() => {
@@ -29,21 +50,29 @@ function InvoiceForm({
     return () => window.removeEventListener("resize", updateSize);
   }, []);
 
-  // Determine bbox scale system
   const scale = useMemo(() => {
-    if (!activeField?.bbox || imageSize.width === 0) {
-      return { x: 1, y: 1 };
+    if (!activeField?.bbox || imageMetrics.renderedWidth === 0) {
+      return null;
     }
 
-    const is1000Scale = activeField.bbox.some((val) => val > 1.1);
+    const bbox = activeField.bbox;
+
+    const isNormalized = bbox.every((v) => v <= 1);
+
+    if (isNormalized) {
+      return {
+        x: imageMetrics.renderedWidth,
+        y: imageMetrics.renderedHeight,
+      };
+    }
 
     return {
-      x: is1000Scale ? imageSize.width / 1000 : imageSize.width,
-      y: is1000Scale ? imageSize.height / 1000 : imageSize.height,
-    };
-  }, [activeField?.bbox, imageSize]);
+      x: imageMetrics.renderedWidth / 1000,
 
-  // Confidence percentage
+      y: imageMetrics.renderedHeight / 1000,
+    };
+  }, [activeField, imageMetrics]);
+
   const confidencePercent = useMemo(() => {
     const raw = parseFloat(metadata?.extractionScore?.extractionScore) || 0;
 
@@ -52,203 +81,191 @@ function InvoiceForm({
     return Math.min(Math.max(normalized, 0), 100);
   }, [metadata]);
 
-  return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 mt-10 max-w-7xl mx-auto p-4 overflow-hidden">
-      {/* LEFT: Image Preview */}
-      <div className="flex flex-col min-w-0">
-        <h2 className="text-2xl font-bold mb-4 text-slate-800">
-          Invoice Preview
-        </h2>
+  const fields = [
+    {
+      label: "Vendor",
+      key: "vendor",
+    },
 
-        <div className="relative border-2 border-gray-200 rounded-xl overflow-hidden bg-white shadow-sm">
+    {
+      label: "Invoice Number",
+      key: "invoiceNumber",
+    },
+
+    {
+      label: "Invoice Date",
+      key: "invoiceDate",
+    },
+
+    {
+      label: "Total Amount",
+      key: "totalAmount",
+    },
+  ];
+
+  return (
+    <div className="grid grid-cols-1 xl:grid-cols-[1.12fr_0.88fr] min-h-[600px]">
+      {/* LEFT */}
+      <div className="border-r border-zinc-200 p-5">
+        <div className="flex items-center justify-between mb-4">
+          <div>
+            <p className="text-[11px] text-zinc-500">Document Preview</p>
+
+            <h2 className="text-lg font-semibold tracking-tight text-zinc-900 mt-1">
+              Invoice Scan
+            </h2>
+          </div>
+
+          <div className="flex items-center gap-2 px-2.5 py-1 rounded-full bg-zinc-100 text-zinc-600 text-[11px] font-medium">
+            <Sparkles size={12} />
+            Live Highlight
+          </div>
+        </div>
+
+        <div className="relative rounded-[26px] border border-zinc-200 bg-[#F8F8F6] p-5 flex items-center justify-center overflow-auto">
           <img
             ref={imageRef}
             src={previewUrl}
             alt="Invoice"
             onLoad={updateSize}
-            className="w-full h-auto block"
+            className="max-w-full max-h-[720px] object-contain rounded-2xl shadow-sm bg-white"
           />
 
-          {/* Highlight Overlay */}
-          {activeField?.bbox?.length === 4 && imageSize.width > 0 && (
+          {/* MODERN OVERLAY */}
+          {activeField?.bbox?.length === 4 && scale && (
             <div
-              className="absolute border-2 border-red-500 bg-red-500/10 transition-all duration-200 rounded sm:rounded-md pointer-events-none z-10"
+              className="absolute pointer-events-none z-10 transition-all duration-300"
               style={{
-                left: activeField.bbox[0] * scale.x,
-                top: activeField.bbox[1] * scale.y,
+                left: imageMetrics.offsetX + activeField.bbox[0] * scale.x,
+
+                top: imageMetrics.offsetY + activeField.bbox[1] * scale.y,
+
                 width:
                   Math.abs(activeField.bbox[2] - activeField.bbox[0]) * scale.x,
+
                 height:
                   Math.abs(activeField.bbox[3] - activeField.bbox[1]) * scale.y,
               }}
             >
-              <div className="absolute -top-7 left-0 bg-red-500 text-white text-[10px] px-2 py-0.5 rounded whitespace-nowrap shadow-sm">
-                {(activeField.value || "Field").substring(0, 20)}
+              {/* glow */}
+              <div className="absolute inset-0 bg-emerald-400/20 blur-md rounded-xl"></div>
+
+              {/* box */}
+              <div className="relative w-full h-full rounded-xl border-2 border-emerald-400 bg-emerald-300/15 shadow-[0_0_0_1px_rgba(16,170,120,0.1)]">
+                {/* animated pulse */}
+                <div className="absolute inset-0 rounded-xl border-2 border-emerald-400 animate-pulse opacity-50"></div>
+
+                {/* label */}
+                <div className="absolute -top-8 left-0 px-3 py-1.5 rounded-full bg-emerald-400 text-white text-[10px] font-semibold shadow-lg whitespace-nowrap flex items-center gap-1.5">
+                  <CheckCircle2 size={10} />
+
+                  {(activeField.value || "Field").substring(0, 20)}
+                </div>
               </div>
             </div>
           )}
         </div>
       </div>
 
-      {/* RIGHT: Extracted Data */}
-      <div className="flex flex-col gap-6 min-w-0">
-        <h2 className="text-2xl font-bold mb-4 text-slate-800">
-          Extracted Details
-        </h2>
+      {/* RIGHT */}
+      <div className="p-5 bg-[#FCFCFB]">
+        <div className="flex items-center justify-between mb-5">
+          <div>
+            <p className="text-[11px] text-zinc-500">Extracted Data</p>
 
-        <div className="space-y-4">
-          {[
-            { label: "Vendor", key: "vendor" },
+            <h2 className="text-lg font-semibold tracking-tight text-zinc-900 mt-1">
+              Invoice Details
+            </h2>
+          </div>
 
-            {
-              label: "Invoice Number",
-              key: "invoiceNumber",
-            },
+          <div className="w-9 h-9 rounded-2xl bg-zinc-900 text-white flex items-center justify-center">
+            <Brain size={15} />
+          </div>
+        </div>
 
-            {
-              label: "Date",
-              key: "invoiceDate",
-            },
-
-            {
-              label: "Total Amount",
-              key: "totalAmount",
-            },
-          ].map((field) => (
+        {/* fields */}
+        <div className="space-y-2.5">
+          {fields.map((field) => (
             <div
               key={field.key}
               onClick={() => setActiveField(invoiceData[field.key])}
-              className={`p-4 rounded-xl border-2 transition-all cursor-pointer ${
+              className={`rounded-2xl border transition-all cursor-pointer p-3.5 ${
                 activeField === invoiceData[field.key]
-                  ? "border-red-500 bg-red-50/50 shadow-sm"
-                  : "border-gray-100 hover:border-gray-300 bg-gray-50/30"
+                  ? "border-emerald-300 bg-emerald-50 shadow-[0_8px_20px_rgba(16,185,129,0.08)]"
+                  : "border-zinc-200 bg-white hover:border-zinc-300"
               }`}
             >
-              <label className="block text-[10px] font-black uppercase tracking-wider text-gray-400 mb-1">
-                {field.label}
-              </label>
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex-1">
+                  <label className="block text-[10px] font-medium uppercase tracking-[0.14em] text-zinc-400 mb-1.5">
+                    {field.label}
+                  </label>
 
-              <input
-                type="text"
-                value={invoiceData[field.key]?.value || ""}
-                onChange={(e) => {
-                  const newData = { ...invoiceData };
+                  <input
+                    type="text"
+                    value={invoiceData[field.key]?.value || ""}
+                    onChange={(e) => {
+                      const newData = {
+                        ...invoiceData,
+                      };
 
-                  newData[field.key].value = e.target.value;
+                      newData[field.key].value = e.target.value;
 
-                  setInvoiceData(newData);
-                }}
-                className="w-full bg-transparent text-lg font-semibold text-slate-700 outline-none"
-              />
+                      setInvoiceData(newData);
+                    }}
+                    className="w-full bg-transparent text-[15px] font-medium text-zinc-900 outline-none"
+                  />
+                </div>
+
+                <CheckCircle2
+                  size={15}
+                  className={`mt-0.5 ${
+                    activeField === invoiceData[field.key]
+                      ? "text-emerald-500"
+                      : "text-zinc-300"
+                  }`}
+                />
+              </div>
             </div>
           ))}
+        </div>
 
-          {/* AI Confidence */}
-          <div className="pt-4 bg-slate-50 p-4 rounded-xl border border-slate-100">
-            <div className="flex justify-between items-center mb-2">
-              <label className="text-xs font-bold uppercase text-slate-400 tracking-tighter">
-                AI Confidence
-              </label>
+        {/* confidence */}
+        {metadata && (
+          <div className="mt-4 rounded-[26px] border border-zinc-200 bg-white p-4 shadow-[0_8px_20px_rgba(0,0,0,0.03)]">
+            <div className="flex items-center justify-between mb-3">
+              <div>
+                <p className="text-[11px] text-zinc-500">AI Confidence</p>
 
-              <span className="text-sm font-black text-slate-600">
-                {confidencePercent.toFixed(0)}%
-              </span>
+                <h3 className="text-2xl font-semibold tracking-tight text-zinc-900 mt-1">
+                  {confidencePercent.toFixed(0)}%
+                </h3>
+              </div>
+
+              <div className="w-9 h-9 rounded-2xl bg-zinc-100 flex items-center justify-center">
+                <Sparkles size={15} className="text-zinc-700" />
+              </div>
             </div>
 
-            <div className="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
+            <div className="w-full h-1.5 rounded-full bg-zinc-200 overflow-hidden">
               <div
-                className={`h-full transition-all duration-700 ${
-                  confidencePercent > 80 ? "bg-green-500" : "bg-orange-400"
-                }`}
+                className="h-full rounded-full bg-emerald-500 transition-all duration-700"
                 style={{
                   width: `${confidencePercent}%`,
                 }}
               />
             </div>
           </div>
+        )}
 
-          {/* Metadata */}
-          {metadata && (
-            <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
-              <h3 className="text-sm font-black uppercase text-slate-500 tracking-wider">
-                AI Extraction Metadata
-              </h3>
-
-              <div className="grid grid-cols-2 gap-3 text-sm">
-                <div>
-                  <p className="text-slate-400 font-semibold">Model</p>
-
-                  <p className="font-bold text-slate-700 break-all">
-                    {metadata.modelUsed || "Unknown"}
-                  </p>
-                </div>
-
-                <div>
-                  <p className="text-slate-400 font-semibold">Execution Time</p>
-
-                  <p className="font-bold text-slate-700">
-                    {metadata.executionTime
-                      ? `${metadata.executionTime} ms`
-                      : "N/A"}
-                  </p>
-                </div>
-
-                <div>
-                  <p className="text-slate-400 font-semibold">
-                    Extraction Score
-                  </p>
-
-                  <p className="font-bold text-slate-700">
-                    {metadata.extractionScore?.extractionScore || 0}
-                  </p>
-                </div>
-
-                <div>
-                  <p className="text-slate-400 font-semibold">Quality</p>
-
-                  <p className="font-bold text-slate-700 capitalize">
-                    {metadata.extractionScore?.extractionQuality || "unknown"}
-                  </p>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Save Button */}
-          <button
-            onClick={handleSaveInvoice}
-            disabled={saving}
-            className="w-full bg-slate-900 hover:bg-black text-white font-bold py-4 rounded-xl mt-6 shadow-lg transition-all active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
-          >
-            {saving ? (
-              <span className="flex items-center justify-center gap-2">
-                <svg
-                  className="animate-spin h-5 w-5 text-white"
-                  viewBox="0 0 24 24"
-                >
-                  <circle
-                    className="opacity-25"
-                    cx="12"
-                    cy="12"
-                    r="10"
-                    stroke="currentColor"
-                    strokeWidth="4"
-                    fill="none"
-                  ></circle>
-
-                  <path
-                    className="opacity-75"
-                    fill="currentColor"
-                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                  ></path>
-                </svg>
-                Saving...
-              </span>
-            ) : (
-              "Confirm & Save"
-            )}
-          </button>
-        </div>
+        {/* save */}
+        <button
+          onClick={handleSaveInvoice}
+          disabled={saving}
+          className="w-full h-11 rounded-2xl bg-zinc-900 text-white text-sm font-medium mt-5 hover:bg-black transition disabled:opacity-50"
+        >
+          {saving ? "Saving..." : "Save Invoice"}
+        </button>
       </div>
     </div>
   );

@@ -4,6 +4,8 @@ import uploadToCloudinary from "../services/cloudinaryService.js";
 import Invoice from "../models/Invoice.js";
 import cloudinary from "../config/cloudinary.js";
 import { processInvoiceExtraction } from "../services/extractionService.js";
+import { saveExtractionAnalytics } from "../services/analyticsService.js";
+import ExtractionAnalytics from "../models/ExtractionAnalytics.js";
 
 // export const testInvoiceExtraction = async (req, res) => {
 //   try {
@@ -48,6 +50,8 @@ export const extractInvoice = async (req, res) => {
 
       metadata: extractionResult.metadata,
 
+      validation: extractionResult.validation,
+
       imagePath,
     });
   } catch (error) {
@@ -69,7 +73,7 @@ export const extractInvoice = async (req, res) => {
 
 export const saveInvoice = async (req, res) => {
   try {
-    const { tempImagePath, ...invoiceData } = req.body;
+    const { tempImagePath, invoiceData, metadata, validation } = req.body;
 
     if (!invoiceData) {
       return res.status(400).json({
@@ -81,6 +85,7 @@ export const saveInvoice = async (req, res) => {
     let imageUrl = "";
     let cloudinaryId = "";
 
+    // upload image to cloudinary
     if (tempImagePath) {
       const uploadedImage = await uploadToCloudinary(tempImagePath);
 
@@ -94,28 +99,77 @@ export const saveInvoice = async (req, res) => {
       }
     }
 
+    // console.log("INVOICE SAVE PAYLOAD:");
+
+    // console.log(
+    //   JSON.stringify(
+    //     {
+    //       ...invoiceData,
+
+    //       metadata,
+
+    //       imageUrl,
+
+    //       cloudinaryId,
+    //     },
+    //     null,
+    //     2,
+    //   ),
+    // );
+
+    // save invoice
     const savedInvoice = await Invoice.create({
       ...invoiceData,
+
+      metadata,
+
+      validation,
 
       imageUrl,
 
       cloudinaryId,
     });
+    
+    // save analytics
+    await saveExtractionAnalytics({
+      invoiceId: savedInvoice._id,
+
+      invoiceData: savedInvoice.toObject(),
+
+      metadata: savedInvoice.metadata,
+
+      validation: savedInvoice.validation,
+    });
 
     return res.status(201).json({
       success: true,
+
       message: "Invoice saved successfully",
+
       data: savedInvoice,
     });
   } catch (error) {
+    console.log("ERROR CODE:");
+    console.log(error.code);
+
+    console.log("ERROR MESSAGE:");
+    console.log(error.message);
+
+    console.log("KEY PATTERN:");
+    console.log(error.keyPattern);
+
+    console.log("KEY VALUE:");
+    console.log(error.keyValue);
+
+    console.log("FULL ERROR:");
+    console.log(error);
+
     if (error.code === 11000) {
       return res.status(400).json({
         success: false,
         message: "Invoice already exists",
       });
     }
-
-    console.log(error);
 
     return res.status(500).json({
       success: false,
@@ -252,6 +306,10 @@ export const deleteInvoice = async (req, res) => {
     if (invoice.cloudinaryId) {
       await cloudinary.uploader.destroy(invoice.cloudinaryId);
     }
+
+    await ExtractionAnalytics.findOneAndDelete({
+      invoiceId: id,
+    });
 
     await Invoice.findByIdAndDelete(id);
 

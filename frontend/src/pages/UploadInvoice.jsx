@@ -10,6 +10,8 @@ function UploadInvoice() {
 
   const [metadata, setMetadata] = useState(null);
 
+  const [validation, setValidation] = useState(null);
+
   const [tempImagePath, setTempImagePath] = useState("");
 
   const [loading, setLoading] = useState(false);
@@ -26,10 +28,9 @@ function UploadInvoice() {
 
       const response = await saveInvoice({
         invoiceData,
-
         metadata,
-
-        imagePath: tempImagePath,
+        tempImagePath,
+        validation,
       });
 
       alert(response.message);
@@ -41,12 +42,8 @@ function UploadInvoice() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-100 p-10">
-      <div className="max-w-6xl mx-auto bg-white p-8 rounded-xl shadow-md">
-        <h1 className="text-3xl font-bold mb-6 text-center">
-          AI Invoice Automation
-        </h1>
-
+    <div className="min-h-screen">
+      <div className="max-w-6xl mx-auto p-2 rounded-[32px] shadow-md">
         <FileUpload
           image={image}
           setImage={setImage}
@@ -54,9 +51,12 @@ function UploadInvoice() {
           setMetadata={setMetadata}
           loading={loading}
           setLoading={setLoading}
+          previewUrl={previewUrl}
           setPreviewUrl={setPreviewUrl}
           setActiveField={setActiveField}
           setTempImagePath={setTempImagePath}
+          invoiceData={invoiceData}
+          setValidation={setValidation}
         />
 
         {invoiceData && (
