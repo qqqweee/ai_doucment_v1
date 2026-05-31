@@ -1,25 +1,73 @@
+import { useLocation } from "react-router-dom";
+
 function PageGlow() {
+  const location = useLocation();
+  const path = location.pathname;
+
+  let gradients = [];
+
+  if (path === "/") {
+    // Dashboard
+    gradients = [
+      "bg-zinc-400/25 top-[-15%] right-[2%] w-[48vw] h-[48vw] blur-[120px]",
+      "bg-stone-500/20 top-[5%] right-[-12%] w-[38vw] h-[38vw] blur-[110px]",
+      "bg-neutral-300/15 bottom-[-20%] left-[5%] w-[30vw] h-[30vw] blur-[100px]",
+    ];
+  } else if (path === "/upload") {
+    // Upload
+    gradients = [
+      "bg-slate-400/25 top-[-15%] right-[0%] w-[50vw] h-[50vw] blur-[125px]",
+      "bg-zinc-300/20 top-[8%] right-[-10%] w-[38vw] h-[38vw] blur-[110px]",
+      "bg-stone-400/15 bottom-[-20%] left-[10%] w-[32vw] h-[32vw] blur-[100px]",
+    ];
+  } else if (path.startsWith("/invoice/")) {
+    // Invoice details
+    gradients = [
+      "bg-zinc-400/18 top-[12%] right-[-8%] w-[34vw] h-[34vw] blur-[110px]",
+      "bg-stone-300/14 bottom-[-18%] left-[8%] w-[28vw] h-[28vw] blur-[100px]",
+    ];
+  } else if (path === "/manual-invoice") {
+    // Manual invoice
+    gradients = [
+      "bg-amber-200/25 top-[-12%] right-[8%] w-[46vw] h-[46vw] blur-[120px]",
+      "bg-stone-400/18 top-[10%] right-[-10%] w-[34vw] h-[34vw] blur-[110px]",
+      "bg-neutral-300/14 bottom-[-18%] left-[10%] w-[28vw] h-[28vw] blur-[100px]",
+    ];
+  } else if (path === "/analytics") {
+    // Analytics
+    gradients = [
+      "bg-zinc-300/28 top-[-15%] right-[2%] w-[52vw] h-[52vw] blur-[120px]",
+      "bg-slate-400/22 top-[8%] right-[-12%] w-[40vw] h-[40vw] blur-[110px]",
+      "bg-stone-300/16 bottom-[-20%] left-[5%] w-[32vw] h-[32vw] blur-[100px]",
+    ];
+  }
+
   return (
-    <div className="pointer-events-none fixed inset-0 overflow-hidden bg-[#faf9f6] -z-10">
+    <div className="absolute inset-0 overflow-hidden pointer-events-none select-none z-0">
+      {/* metallic base atmosphere */}
+      <div className="absolute inset-0 bg-gradient-to-br from-zinc-100/30 via-transparent to-stone-200/20" />
 
-      {/* Dashboard Glow Accent */}
-      <div className="absolute top-[-120px] left-[260px] w-[420px] h-[420px] rounded-full bg-gradient-to-br from-zinc-900/12 via-zinc-500/8 to-transparent blur-3xl opacity-80" />
+      {/* primary metallic glow */}
+      {gradients.map((gClass, idx) => (
+        <div
+          key={idx}
+          className={`
+            absolute
+            rounded-full
+            transition-all
+            duration-1000
+            ease-out
+            mix-blend-multiply
+            ${gClass}
+          `}
+        />
+      ))}
 
-      {/* Top-Left Champagne Ambient Ray */}
-      <div className="absolute top-[-250px] left-[-150px] w-[750px] h-[750px] rounded-full bg-gradient-to-br from-[#eadecc]/30 via-[#f3ede2]/15 to-transparent blur-[120px]" />
+      {/* top reflective shine */}
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.16),transparent_30%)]" />
 
-      {/* Top-Right Muted Clay Soft Whisper */}
-      <div className="absolute top-[-200px] right-[-200px] w-[650px] h-[650px] rounded-full bg-gradient-to-bl from-[#e3ded5]/20 via-[#ede8df]/10 to-transparent blur-[100px]" />
-
-      {/* Bottom-Left Soft Counter-Light Balance */}
-      <div className="absolute bottom-[-200px] left-[-100px] w-[600px] h-[600px] rounded-full bg-gradient-to-tr from-[#efeae0]/35 via-transparent to-transparent blur-[90px]" />
-
-      {/* Studio Core Center-Weight Soft Light */}
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_20%,rgba(255,255,255,0.6),transparent_70%)]" />
-
-      {/* Subtle Bottom Vignette Transition */}
-      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[rgba(243,237,226,0.03)] to-[rgba(47,43,38,0.02)]" />
-
+      {/* bottom metallic depth */}
+      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/[0.04]" />
     </div>
   );
 }

@@ -14,7 +14,7 @@ function ModelUsageChart({ data }) {
   }));
 
   return (
-    <div className="w-full min-w-0 rounded-2xl border border-zinc-200 bg-white p-5">
+    <div className="w-full min-w-0 rounded-2xl border shadow-md border-zinc-200 bg-white p-5">
       <div className="mb-5">
         <h2 className="text-base font-semibold text-zinc-900">Model Usage</h2>
 

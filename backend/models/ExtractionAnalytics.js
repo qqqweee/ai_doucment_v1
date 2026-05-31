@@ -44,15 +44,13 @@ const extractionAnalyticsSchema = new mongoose.Schema(
     isValidInvoice: Boolean,
 
     extractionScore: {
-      extractionScore: {
-        type: Number,
-        default: 0,
-      },
+      type: Number,
+      default: 0,
+    },
 
-      extractionQuality: {
-        type: String,
-        default: "unknown",
-      },
+    extractionQuality: {
+      type: String,
+      default: "unknown",
     },
 
     confidenceScore: Number,

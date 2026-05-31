@@ -1,6 +1,7 @@
 import { useRef, useState, useEffect, useMemo } from "react";
-
 import { Sparkles, Brain, CheckCircle2 } from "lucide-react";
+import { motion } from "framer-motion";
+import SaveLoader from "./loaders/SaveLoader";
 
 function InvoiceForm({
   invoiceData,
@@ -168,7 +169,7 @@ function InvoiceForm({
       </div>
 
       {/* RIGHT */}
-      <div className="p-5 bg-[#FCFCFB]">
+      <div className="p-5 bg-[#FCFCFB] rounded-3xl">
         <div className="flex items-center justify-between mb-5">
           <div>
             <p className="text-[11px] text-zinc-500">Extracted Data</p>
@@ -186,9 +187,10 @@ function InvoiceForm({
         {/* fields */}
         <div className="space-y-2.5">
           {fields.map((field) => (
-            <div
+            <motion.div
               key={field.key}
               onClick={() => setActiveField(invoiceData[field.key])}
+              whileTap={{ scale: 0.99 }}
               className={`rounded-2xl border transition-all cursor-pointer p-3.5 ${
                 activeField === invoiceData[field.key]
                   ? "border-emerald-300 bg-emerald-50 shadow-[0_8px_20px_rgba(16,185,129,0.08)]"
@@ -197,7 +199,7 @@ function InvoiceForm({
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="flex-1">
-                  <label className="block text-[10px] font-medium uppercase tracking-[0.14em] text-zinc-400 mb-1.5">
+                  <label className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-400 mb-1.5">
                     {field.label}
                   </label>
 
@@ -213,7 +215,7 @@ function InvoiceForm({
 
                       setInvoiceData(newData);
                     }}
-                    className="w-full bg-transparent text-[15px] font-medium text-zinc-900 outline-none"
+                    className="w-full bg-transparent text-[15px] font-semibold text-zinc-900 outline-none"
                   />
                 </div>
 
@@ -226,28 +228,30 @@ function InvoiceForm({
                   }`}
                 />
               </div>
-            </div>
+            </motion.div>
           ))}
         </div>
 
         {/* confidence */}
         {metadata && (
-          <div className="mt-4 rounded-[26px] border border-zinc-200 bg-white p-4 shadow-[0_8px_20px_rgba(0,0,0,0.03)]">
+          <div className="mt-4 rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm">
             <div className="flex items-center justify-between mb-3">
               <div>
-                <p className="text-[11px] text-zinc-500">AI Confidence</p>
+                <p className="text-[11px] text-zinc-400 font-semibold">
+                  AI Confidence
+                </p>
 
-                <h3 className="text-2xl font-semibold tracking-tight text-zinc-900 mt-1">
+                <h3 className="text-2xl font-bold tracking-tight text-zinc-950 mt-1">
                   {confidencePercent.toFixed(0)}%
                 </h3>
               </div>
 
-              <div className="w-9 h-9 rounded-2xl bg-zinc-100 flex items-center justify-center">
-                <Sparkles size={15} className="text-zinc-700" />
+              <div className="w-9 h-9 rounded-xl bg-zinc-50 border border-zinc-100 flex items-center justify-center">
+                <Sparkles size={15} className="text-zinc-500" />
               </div>
             </div>
 
-            <div className="w-full h-1.5 rounded-full bg-zinc-200 overflow-hidden">
+            <div className="w-full h-1.5 rounded-full bg-zinc-100 overflow-hidden">
               <div
                 className="h-full rounded-full bg-emerald-500 transition-all duration-700"
                 style={{
@@ -258,14 +262,72 @@ function InvoiceForm({
           </div>
         )}
 
+        {/* metadata */}
+        {metadata && (
+          <div className="mt-4 rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm">
+            <div className="flex items-start justify-between mb-4">
+              <div>
+                <p className="text-[11px] text-zinc-400 font-semibold">
+                  Extraction Metadata
+                </p>
+
+                <h3 className="text-lg font-bold tracking-tight text-zinc-950 mt-1">
+                  AI Processing Details
+                </h3>
+              </div>
+
+              <div className="w-9 h-9 rounded-xl bg-zinc-50 border border-zinc-100 flex items-center justify-center shrink-0">
+                <Brain size={15} className="text-zinc-500" />
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-zinc-500">Model</span>
+
+                <span className="font-semibold text-zinc-900">
+                  {metadata?.modelUsed || "Gemini"}
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-zinc-500">Execution Time</span>
+
+                <span className="font-semibold text-zinc-900">
+                  {metadata?.executionTime
+                    ? `${(metadata.executionTime / 1000).toFixed(1)}s`
+                    : "N/A"}
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-zinc-500">Extraction Quality</span>
+
+                <span className="font-semibold text-zinc-900 capitalize">
+                  {metadata?.extractionScore?.extractionQuality || "Good"}
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-zinc-500">Source Type</span>
+
+                <span className="font-semibold text-zinc-900 capitalize">
+                  {invoiceData?.sourceType || "AI"}
+                </span>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* save */}
-        <button
+        <motion.button
           onClick={handleSaveInvoice}
           disabled={saving}
-          className="w-full h-11 rounded-2xl bg-zinc-900 text-white text-sm font-medium mt-5 hover:bg-black transition disabled:opacity-50"
+          whileTap={{ scale: 0.985 }}
+          className="w-full h-11 rounded-2xl bg-zinc-950 text-white text-sm font-semibold mt-5 hover:bg-zinc-900 transition-colors disabled:opacity-50 flex items-center justify-center shadow-sm"
         >
-          {saving ? "Saving..." : "Save Invoice"}
-        </button>
+          {saving ? <SaveLoader label="Saving..." /> : "Save Invoice"}
+        </motion.button>
       </div>
     </div>
   );

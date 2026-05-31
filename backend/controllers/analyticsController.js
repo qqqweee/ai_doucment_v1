@@ -34,7 +34,7 @@ export const getAnalytics = async (req, res) => {
           },
 
           averageExtractionScore: {
-            $avg: "$extractionScore.extractionScore",
+            $avg: "$extractionScore",
           },
         },
       },

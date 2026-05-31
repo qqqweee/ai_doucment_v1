@@ -1,4 +1,5 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { AnimatePresence, motion } from "framer-motion";
 
 import Dashboard from "./pages/Dashboard";
 import UploadInvoice from "./pages/UploadInvoice";
@@ -7,15 +8,44 @@ import ManualInvoiceForm from "./pages/ManualInvoiceForm";
 import Analytics from "./pages/Analytics";
 import AppLayout from "./components/layout/AppLayout";
 
-function App() {
+const pageVariants = {
+  initial: { opacity: 0, y: 10 },
+  animate: { opacity: 1, y: 0 },
+  exit: { opacity: 0, y: -6 },
+};
+
+const pageTransition = {
+  duration: 0.22,
+  ease: [0.25, 0.1, 0.25, 1],
+};
+
+function AnimatedPage({ children }) {
   return (
-    <BrowserRouter>
-      <Routes>
+    <motion.div
+      variants={pageVariants}
+      initial="initial"
+      animate="animate"
+      exit="exit"
+      transition={pageTransition}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+function AppRoutes() {
+  const location = useLocation();
+
+  return (
+    <AnimatePresence mode="wait">
+      <Routes location={location} key={location.pathname}>
         <Route
           path="/"
           element={
             <AppLayout>
-              <Dashboard />
+              <AnimatedPage>
+                <Dashboard />
+              </AnimatedPage>
             </AppLayout>
           }
         />
@@ -24,7 +54,9 @@ function App() {
           path="/upload"
           element={
             <AppLayout>
-              <UploadInvoice />
+              <AnimatedPage>
+                <UploadInvoice />
+              </AnimatedPage>
             </AppLayout>
           }
         />
@@ -33,7 +65,9 @@ function App() {
           path="/invoice/:id"
           element={
             <AppLayout>
-              <InvoiceDetails />
+              <AnimatedPage>
+                <InvoiceDetails />
+              </AnimatedPage>
             </AppLayout>
           }
         />
@@ -42,7 +76,9 @@ function App() {
           path="/manual-invoice"
           element={
             <AppLayout>
-              <ManualInvoiceForm />
+              <AnimatedPage>
+                <ManualInvoiceForm />
+              </AnimatedPage>
             </AppLayout>
           }
         />
@@ -51,11 +87,21 @@ function App() {
           path="/analytics"
           element={
             <AppLayout>
-              <Analytics />
+              <AnimatedPage>
+                <Analytics />
+              </AnimatedPage>
             </AppLayout>
           }
         />
       </Routes>
+    </AnimatePresence>
+  );
+}
+
+function App() {
+  return (
+    <BrowserRouter>
+      <AppRoutes />
     </BrowserRouter>
   );
 }

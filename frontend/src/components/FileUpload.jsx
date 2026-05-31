@@ -121,7 +121,7 @@ function FileUpload({
     <>
       {loading && <AIExtractionLoader />}
 
-      <div className="relative overflow-hidden rounded-[32px] border border-zinc-200 bg-white shadow-[0_20px_60px_rgba(0,0,0,0.05)] isolate">
+      <div className="relative overflow-hidden rounded-[32px] border border-zinc-20 isolate shadow-2xl">
         {/* ambient glow */}
         <div className="absolute -top-24 -left-24 w-[420px] h-[420px] rounded-full bg-gradient-to-br from-zinc-900/20 via-zinc-500/10 to-transparent blur-3xl"></div>
 
@@ -227,7 +227,7 @@ function FileUpload({
           {/* main */}
           <div className="grid items-start grid-cols-1 xl:grid-cols-[1.1fr_0.9fr] gap-6">
             {/* left */}
-            <div className="space-y-5">
+            <div className="space-y-5 bg-white rounded-3xl">
               <div className="rounded-3xl border border-zinc-200 bg-zinc-50/40 p-5">
                 {/* top */}
                 <div className="mb-5">

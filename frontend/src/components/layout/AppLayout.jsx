@@ -1,26 +1,35 @@
 import { useState } from "react";
+
 import Topbar from "./Topbar";
 import Sidebar from "./Sidebar";
-import PageGlow from "./PageGlow";
+import AnimatedBackground from "./AnimatedBackground";
+
+import SmoothScroll from "../providers/SmoothScroll";
 
 function AppLayout({ children }) {
   const [collapsed, setCollapsed] =
     useState(false);
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(circle_at_top,#FFFFFF_0%,#F7F7F5_45%,#F1F1EE_100%)] flex">
-      <PageGlow />
+    <div className="h-screen flex overflow-hidden bg-[#fafafa] dark:bg-[#09090b]">
+      <AnimatedBackground />
+
       <Sidebar
         collapsed={collapsed}
         setCollapsed={setCollapsed}
       />
 
-      <main className="flex-1 overflow-hidden">
+      <div className="flex-1 flex flex-col min-w-0 relative z-10">
         <Topbar />
-        <div className="p-8">
-          {children}
-        </div>
-      </main>
+
+        <main className="flex-1 min-h-0 overflow-hidden">
+          <SmoothScroll>
+            <div className="p-6">
+              {children}
+            </div>
+          </SmoothScroll>
+        </main>
+      </div>
     </div>
   );
 }

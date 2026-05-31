@@ -42,36 +42,34 @@ function UploadInvoice() {
   };
 
   return (
-    <div className="min-h-screen">
-      <div className="max-w-6xl mx-auto p-2 rounded-[32px] shadow-md">
-        <FileUpload
-          image={image}
-          setImage={setImage}
-          setInvoiceData={setInvoiceData}
-          setMetadata={setMetadata}
-          loading={loading}
-          setLoading={setLoading}
-          previewUrl={previewUrl}
-          setPreviewUrl={setPreviewUrl}
-          setActiveField={setActiveField}
-          setTempImagePath={setTempImagePath}
-          invoiceData={invoiceData}
-          setValidation={setValidation}
-        />
+    <div className="max-w-6xl mx-auto space-y-6">
+      <FileUpload
+        image={image}
+        setImage={setImage}
+        setInvoiceData={setInvoiceData}
+        setMetadata={setMetadata}
+        loading={loading}
+        setLoading={setLoading}
+        previewUrl={previewUrl}
+        setPreviewUrl={setPreviewUrl}
+        setActiveField={setActiveField}
+        setTempImagePath={setTempImagePath}
+        invoiceData={invoiceData}
+        setValidation={setValidation}
+      />
 
-        {invoiceData && (
-          <InvoiceForm
-            invoiceData={invoiceData}
-            setInvoiceData={setInvoiceData}
-            previewUrl={previewUrl}
-            activeField={activeField}
-            setActiveField={setActiveField}
-            handleSaveInvoice={handleSaveInvoice}
-            saving={saving}
-            metadata={metadata}
-          />
-        )}
-      </div>
+      {invoiceData && (
+        <InvoiceForm
+          invoiceData={invoiceData}
+          setInvoiceData={setInvoiceData}
+          previewUrl={previewUrl}
+          activeField={activeField}
+          setActiveField={setActiveField}
+          handleSaveInvoice={handleSaveInvoice}
+          saving={saving}
+          metadata={metadata}
+        />
+      )}
     </div>
   );
 }

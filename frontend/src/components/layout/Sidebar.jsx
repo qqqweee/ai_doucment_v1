@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 
 import { NavLink } from "react-router-dom";
-
+import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 
 function Sidebar({ collapsed, setCollapsed }) {
@@ -18,19 +18,16 @@ function Sidebar({ collapsed, setCollapsed }) {
       icon: LayoutDashboard,
       path: "/",
     },
-
     {
       label: "Upload Invoice",
       icon: Upload,
       path: "/upload",
     },
-
     {
       label: "Manual Invoice",
       icon: FileText,
       path: "/manual-invoice",
     },
-
     {
       label: "Analytics",
       icon: BarChart3,
@@ -40,43 +37,46 @@ function Sidebar({ collapsed, setCollapsed }) {
 
   return (
     <aside
-      className={`h-screen sticky top-0 border-r border-white/20 bg-white/45 backdrop-blur-2xl backdrop-saturate-150 shadow-[0_8px_32px_rgba(0,0,0,0.04)] transition-all duration-300 flex flex-col ${
-        collapsed ? "w-[88px]" : "w-[260px]"
+      className={`h-screen shrink-0 border-r border-white/20 bg-white/45 backdrop-blur-2xl backdrop-saturate-150 shadow-[0_8px_32px_rgba(0,0,0,0.04)] transition-all duration-300 flex flex-col ${
+        collapsed ? "w-[72px]" : "w-[240px]"
       }`}
     >
       {/* top */}
-      <div className="h-[72px] px-5 flex items-center justify-between">
+      <div className="h-[64px] px-4 flex items-center shadow-md justify-between shrink-0 rounded-bl-3xl">
         {!collapsed && (
-          <div>
-            <h1 className="text-[20px] font-semibold tracking-tight text-zinc-900">
+          <motion.div
+            initial={{ opacity: 0, x: -8 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.2 }}
+          >
+            <h1 className="text-[18px] font-semibold tracking-tight text-zinc-900">
               InvoiceAI
             </h1>
-
-            <p className="text-xs text-zinc-500 mt-0.5">
+            <p className="text-[11px] text-zinc-500 mt-0.5">
               Document Intelligence
             </p>
-          </div>
+          </motion.div>
         )}
 
         <Button
           variant="ghost"
           size="icon"
           onClick={() => setCollapsed(!collapsed)}
-          className="rounded-xl text-zinc-500 hover:bg-white/60 hover:backdrop-blur-md"
+          className={`rounded-xl text-zinc-500 hover:bg-white/60 hover:text-zinc-900 transition-colors ${collapsed ? "mx-auto" : ""}`}
         >
           {collapsed ? (
-            <PanelLeftOpen size={18} />
+            <PanelLeftOpen size={17} />
           ) : (
-            <PanelLeftClose size={18} />
+            <PanelLeftClose size={17} />
           )}
         </Button>
       </div>
 
       {/* separator */}
-      <div className="h-px bg-gradient-to-r from-transparent via-zinc-200/80 to-transparent" />
+      <div className="h-px bg-gradient-to-r from-transparent via-zinc-200/80 to-transparent shrink-0" />
 
       {/* nav */}
-      <nav className="flex-1 px-3 py-6 space-y-1.5">
+      <nav className="flex-1 px-2.5 py-4 space-y-1 overflow-hidden shadow-xl rounded-b-3xl">
         {navItems.map((item) => {
           const Icon = item.icon;
 
@@ -84,18 +84,31 @@ function Sidebar({ collapsed, setCollapsed }) {
             <NavLink
               key={item.path}
               to={item.path}
+              title={collapsed ? item.label : undefined}
+              end={item.path === "/"}
               className={({ isActive }) =>
-                `group flex items-center gap-3 px-3 py-3 rounded-2xl transition-all duration-200 ${
+                `group relative flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 ${
                   isActive
-                    ? "bg-white/80 backdrop-blur-md border border-white/40 shadow-[0_4px_20px_rgba(0,0,0,0.04)] text-zinc-900"
-                    : "text-zinc-500 hover:bg-white/50 hover:backdrop-blur-md hover:text-zinc-900"
-                }`
+                    ? "bg-zinc-900 text-white shadow-[0_4px_12px_rgba(0,0,0,0.15)]"
+                    : "text-zinc-500 hover:bg-zinc-100/80 hover:text-zinc-900"
+                } ${collapsed ? "justify-center" : ""}`
               }
             >
-              <Icon size={19} className="shrink-0" />
+              {({ isActive }) => (
+                <>
+                  <Icon size={18} className="shrink-0" />
 
-              {!collapsed && (
-                <span className="text-sm font-medium">{item.label}</span>
+                  {!collapsed && (
+                    <span className="text-sm font-medium truncate">
+                      {item.label}
+                    </span>
+                  )}
+
+                  {/* active pip for collapsed state */}
+                  {collapsed && isActive && (
+                    <span className="absolute right-1.5 top-1/2 -translate-y-1/2 w-1 h-4 rounded-full bg-white/60" />
+                  )}
+                </>
               )}
             </NavLink>
           );
@@ -103,25 +116,31 @@ function Sidebar({ collapsed, setCollapsed }) {
       </nav>
 
       {/* bottom card */}
-      <div className="p-4">
-        <div className="rounded-3xl border border-white/30 bg-white/55 backdrop-blur-xl shadow-[0_4px_24px_rgba(0,0,0,0.04)] p-4">
+      <div className="p-3 shrink-0">
+        <div className="rounded-2xl border border-white/30 bg-white/55 backdrop-blur-xl p-3">
           {!collapsed ? (
             <>
-              <div className="flex items-center gap-2 mb-3">
-                <div className="w-2 h-2 rounded-full bg-emerald-500"></div>
+              <div className="flex items-center gap-2 mb-2">
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                </span>
 
-                <p className="text-sm font-medium text-zinc-800">
+                <p className="text-xs font-medium text-zinc-800">
                   AI Engine Active
                 </p>
               </div>
 
-              <p className="text-xs leading-relaxed text-zinc-500">
-                Invoice extraction and analytics systems are operational.
+              <p className="text-[11px] leading-relaxed text-zinc-500">
+                Extraction and analytics operational.
               </p>
             </>
           ) : (
             <div className="flex justify-center">
-              <div className="w-2.5 h-2.5 rounded-full bg-emerald-500"></div>
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+              </span>
             </div>
           )}
         </div>

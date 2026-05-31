@@ -1,12 +1,9 @@
 import { useEffect, useState } from "react";
-
 import { useParams, Link, useNavigate } from "react-router-dom";
-
 import { Sparkles, Clock3, Brain, ShieldCheck, Trash2 } from "lucide-react";
 
 import InvoiceForm from "../components/InvoiceForm";
-
-import AppLayout from "../components/layout/AppLayout";
+import SkeletonInvoiceDetails from "../components/loaders/SkeletonInvoiceDetails";
 
 import {
   getInvoiceById,
@@ -16,15 +13,11 @@ import {
 
 function InvoiceDetails() {
   const navigate = useNavigate();
-
   const { id } = useParams();
 
   const [invoiceData, setInvoiceData] = useState(null);
-
   const [loading, setLoading] = useState(true);
-
   const [saving, setSaving] = useState(false);
-
   const [activeField, setActiveField] = useState(null);
 
   useEffect(() => {
@@ -84,19 +77,15 @@ function InvoiceDetails() {
   };
 
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-[#F7F7F5]">
-        <div className="flex flex-col items-center gap-4">
-          <div className="w-12 h-12 border-4 border-zinc-300 border-t-zinc-900 rounded-full animate-spin"></div>
-
-          <p className="text-zinc-500 text-sm">Loading invoice...</p>
-        </div>
-      </div>
-    );
+    return <SkeletonInvoiceDetails />;
   }
 
   if (!invoiceData) {
-    return <div className="p-10 text-center">Invoice not found</div>;
+    return (
+      <div className="py-16 text-center">
+        <h3 className="text-sm font-semibold text-zinc-900">Invoice not found</h3>
+      </div>
+    );
   }
 
   const isManual = invoiceData.sourceType === "manual";
@@ -106,43 +95,43 @@ function InvoiceDetails() {
       {/* header */}
       <div className="flex items-start justify-between gap-6 flex-wrap">
         <div>
-          <div className="flex items-center gap-3 mb-3">
+          <div className="flex items-center gap-2 mb-2">
             <Link
               to="/"
-              className="text-sm text-zinc-500 hover:text-zinc-900 transition"
+              className="text-xs font-semibold text-zinc-400 hover:text-zinc-900 transition-colors"
             >
               Dashboard
             </Link>
 
-            <span className="text-zinc-300">/</span>
+            <span className="text-zinc-300 text-xs">/</span>
 
-            <p className="text-sm text-zinc-900 font-medium">Invoice Details</p>
+            <p className="text-xs font-semibold text-zinc-900">Invoice Details</p>
           </div>
 
           <div className="flex items-center gap-3 flex-wrap">
-            <h1 className="text-4xl font-semibold tracking-tight text-zinc-900">
-              {invoiceData.invoiceNumber?.value}
+            <h1 className="text-3xl font-bold tracking-tight text-zinc-950">
+              {invoiceData.invoiceNumber?.value || "Invoice"}
             </h1>
 
             <span
-              className={`px-3 py-1 rounded-full text-xs font-medium ${
+              className={`px-2.5 py-1 rounded-full text-[10px] font-semibold ${
                 isManual
-                  ? "bg-zinc-200 text-zinc-700"
-                  : "bg-emerald-100 text-emerald-700"
+                  ? "bg-zinc-100 text-zinc-600"
+                  : "bg-emerald-955 bg-emerald-50 text-emerald-700 border border-emerald-100"
               }`}
             >
               {isManual ? "Manual Entry" : "AI Processed"}
             </span>
           </div>
 
-          <p className="text-zinc-500 mt-3 text-sm">
-            {invoiceData.vendor?.value} • {invoiceData.invoiceDate?.value}
+          <p className="text-zinc-500 mt-1.5 text-xs font-medium">
+            {invoiceData.vendor?.value || "Unknown Vendor"} • {invoiceData.invoiceDate?.value || "No Date"}
           </p>
         </div>
 
         <button
           onClick={handleDeleteInvoice}
-          className="h-10 px-4 rounded-2xl border border-red-200 bg-red-50 text-red-600 text-sm font-medium flex items-center gap-2 hover:bg-red-100 transition"
+          className="h-10 px-4 rounded-xl border border-red-200 bg-red-50/50 text-red-600 text-sm font-semibold flex items-center gap-2 hover:bg-red-50 hover:text-red-700 transition shadow-sm"
         >
           <Trash2 size={15} />
           Delete
@@ -151,64 +140,64 @@ function InvoiceDetails() {
 
       {/* analytics cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-        <div className="rounded-3xl border border-zinc-200 bg-white/90 backdrop-blur-sm px-5 py-5 shadow-[0_10px_30px_rgba(0,0,0,0.03)]">
+        <div className="rounded-2xl border border-zinc-200/60 bg-white px-5 py-4 shadow-sm">
           <div className="flex items-start justify-between">
-            <div>
-              <p className="text-sm text-zinc-500">Confidence</p>
+            <div className="space-y-1">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Confidence</p>
 
-              <h2 className="text-3xl font-semibold tracking-tight mt-3 text-zinc-900">
+              <h2 className="text-[26px] font-bold tracking-tight text-zinc-950">
                 {isManual
                   ? "N/A"
                   : `${invoiceData?.metadata?.confidenceScore || 0}%`}
               </h2>
             </div>
 
-            <div className="w-11 h-11 rounded-2xl bg-gradient-to-b from-zinc-100 to-zinc-50 flex items-center justify-center">
-              <Sparkles size={18} className="text-zinc-700" />
+            <div className="w-10 h-10 rounded-xl bg-zinc-50 border border-zinc-100 flex items-center justify-center">
+              <Sparkles size={16} className="text-zinc-500" />
             </div>
           </div>
         </div>
 
-        <div className="rounded-3xl border border-zinc-200 bg-white/90 backdrop-blur-sm px-5 py-5 shadow-[0_10px_30px_rgba(0,0,0,0.03)]">
+        <div className="rounded-2xl border border-zinc-200/60 bg-white px-5 py-4 shadow-sm">
           <div className="flex items-start justify-between">
-            <div>
-              <p className="text-sm text-zinc-500">Processing</p>
+            <div className="space-y-1">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Processing</p>
 
-              <h2 className="text-3xl font-semibold tracking-tight mt-3 text-zinc-900">
+              <h2 className="text-[26px] font-bold tracking-tight text-zinc-950">
                 {isManual
                   ? "Manual"
                   : `${Math.round((invoiceData?.metadata?.executionTime || 0) / 1000)}s`}
               </h2>
             </div>
 
-            <div className="w-11 h-11 rounded-2xl bg-gradient-to-b from-zinc-100 to-zinc-50 flex items-center justify-center">
-              <Clock3 size={18} className="text-zinc-700" />
+            <div className="w-10 h-10 rounded-xl bg-zinc-50 border border-zinc-100 flex items-center justify-center">
+              <Clock3 size={16} className="text-zinc-500" />
             </div>
           </div>
         </div>
 
-        <div className="rounded-3xl border border-zinc-200 bg-white/90 backdrop-blur-sm px-5 py-5 shadow-[0_10px_30px_rgba(0,0,0,0.03)]">
+        <div className="rounded-2xl border border-zinc-200/60 bg-white px-5 py-4 shadow-sm">
           <div className="flex items-start justify-between">
-            <div>
-              <p className="text-sm text-zinc-500">Source</p>
+            <div className="space-y-1">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Source</p>
 
-              <h2 className="text-2xl font-semibold tracking-tight mt-3 text-zinc-900">
+              <h2 className="text-[24px] font-bold tracking-tight text-zinc-950">
                 {isManual ? "Manual" : "AI Extracted"}
               </h2>
             </div>
 
-            <div className="w-11 h-11 rounded-2xl bg-gradient-to-b from-zinc-100 to-zinc-50 flex items-center justify-center">
-              <Brain size={18} className="text-zinc-700" />
+            <div className="w-10 h-10 rounded-xl bg-zinc-50 border border-zinc-100 flex items-center justify-center">
+              <Brain size={16} className="text-zinc-500" />
             </div>
           </div>
         </div>
 
-        <div className="rounded-3xl border border-zinc-200 bg-white/90 backdrop-blur-sm px-5 py-5 shadow-[0_10px_30px_rgba(0,0,0,0.03)]">
+        <div className="rounded-2xl border border-zinc-200/60 bg-white px-5 py-4 shadow-sm">
           <div className="flex items-start justify-between">
-            <div>
-              <p className="text-sm text-zinc-500">Quality</p>
+            <div className="space-y-1">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Quality</p>
 
-              <h2 className="text-2xl font-semibold tracking-tight mt-3 text-zinc-900 capitalize">
+              <h2 className="text-[24px] font-bold tracking-tight text-zinc-950 capitalize">
                 {isManual
                   ? "Manual Entry"
                   : invoiceData?.metadata?.extractionScore?.extractionQuality ||
@@ -216,15 +205,15 @@ function InvoiceDetails() {
               </h2>
             </div>
 
-            <div className="w-11 h-11 rounded-2xl bg-gradient-to-b from-zinc-100 to-zinc-50 flex items-center justify-center">
-              <ShieldCheck size={18} className="text-zinc-700" />
+            <div className="w-10 h-10 rounded-xl bg-zinc-50 border border-zinc-100 flex items-center justify-center">
+              <ShieldCheck size={16} className="text-zinc-500" />
             </div>
           </div>
         </div>
       </div>
 
       {/* form section */}
-      <div className="rounded-[30px] border border-zinc-200 bg-white/90 backdrop-blur-sm shadow-[0_10px_30px_rgba(0,0,0,0.03)] overflow-hidden">
+      <div className="rounded-2xl border border-zinc-200/60 bg-white shadow-sm overflow-hidden">
         <InvoiceForm
           invoiceData={invoiceData}
           setInvoiceData={setInvoiceData}
