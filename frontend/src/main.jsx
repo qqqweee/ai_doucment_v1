@@ -4,6 +4,7 @@ import Lenis from "lenis";
 
 import "./index.css";
 import App from "./App.jsx";
+import { ThemeProvider } from "./context/ThemeContext";
 
 const lenis = new Lenis({
   autoRaf: true,
@@ -13,6 +14,8 @@ const lenis = new Lenis({
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
-    <App />
-  </StrictMode>
+    <ThemeProvider>
+      <App />
+    </ThemeProvider>
+  </StrictMode>,
 );

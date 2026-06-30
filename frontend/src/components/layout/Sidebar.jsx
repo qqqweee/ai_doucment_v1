@@ -37,22 +37,23 @@ function Sidebar({ collapsed, setCollapsed }) {
 
   return (
     <aside
-      className={`h-screen shrink-0 border-r border-white/20 bg-white/45 backdrop-blur-2xl backdrop-saturate-150 shadow-[0_8px_32px_rgba(0,0,0,0.04)] transition-all duration-300 flex flex-col ${
+      className={`h-screen shrink-0 border-r border-zinc-200/50 dark:border-zinc-800 bg-white/45 dark:bg-zinc-950/80 backdrop-blur-2xl backdrop-saturate-150 transition-all duration-300 flex flex-col ${
         collapsed ? "w-[72px]" : "w-[240px]"
       }`}
     >
       {/* top */}
-      <div className="h-[64px] px-4 flex items-center shadow-md justify-between shrink-0 rounded-bl-3xl">
+      <div className="h-[64px] px-4 flex items-center justify-between shrink-0 rounded-bl-3xl">
         {!collapsed && (
           <motion.div
             initial={{ opacity: 0, x: -8 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.2 }}
           >
-            <h1 className="text-[18px] font-semibold tracking-tight text-zinc-900">
+            <h1 className="text-[18px] font-semibold tracking-tight text-zinc-900 dark:text-white">
               InvoiceAI
             </h1>
-            <p className="text-[11px] text-zinc-500 mt-0.5">
+
+            <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">
               Document Intelligence
             </p>
           </motion.div>
@@ -62,7 +63,9 @@ function Sidebar({ collapsed, setCollapsed }) {
           variant="ghost"
           size="icon"
           onClick={() => setCollapsed(!collapsed)}
-          className={`rounded-xl text-zinc-500 hover:bg-white/60 hover:text-zinc-900 transition-colors ${collapsed ? "mx-auto" : ""}`}
+          className={`rounded-xl text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-900 hover:text-zinc-900 dark:hover:text-white transition-colors ${
+            collapsed ? "mx-auto" : ""
+          }`}
         >
           {collapsed ? (
             <PanelLeftOpen size={17} />
@@ -73,10 +76,10 @@ function Sidebar({ collapsed, setCollapsed }) {
       </div>
 
       {/* separator */}
-      <div className="h-px bg-gradient-to-r from-transparent via-zinc-200/80 to-transparent shrink-0" />
+      <div className="h-px bg-gradient-to-r from-transparent via-zinc-200/80 dark:via-zinc-800 to-transparent shrink-0" />
 
       {/* nav */}
-      <nav className="flex-1 px-2.5 py-4 space-y-1 overflow-hidden shadow-xl rounded-b-3xl">
+      <nav className="flex-1 px-2.5 py-4 space-y-1 overflow-hidden rounded-b-3xl">
         {navItems.map((item) => {
           const Icon = item.icon;
 
@@ -89,8 +92,8 @@ function Sidebar({ collapsed, setCollapsed }) {
               className={({ isActive }) =>
                 `group relative flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 ${
                   isActive
-                    ? "bg-zinc-900 text-white shadow-[0_4px_12px_rgba(0,0,0,0.15)]"
-                    : "text-zinc-500 hover:bg-zinc-100/80 hover:text-zinc-900"
+                    ? "bg-zinc-900 text-white dark:bg-violet-500/15 dark:text-violet-400 dark:border dark:border-violet-500/20"
+                    : "text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100/80 dark:hover:bg-zinc-900 hover:text-zinc-900 dark:hover:text-white"
                 } ${collapsed ? "justify-center" : ""}`
               }
             >
@@ -104,9 +107,8 @@ function Sidebar({ collapsed, setCollapsed }) {
                     </span>
                   )}
 
-                  {/* active pip for collapsed state */}
                   {collapsed && isActive && (
-                    <span className="absolute right-1.5 top-1/2 -translate-y-1/2 w-1 h-4 rounded-full bg-white/60" />
+                    <span className="absolute right-1.5 top-1/2 -translate-y-1/2 w-1 h-4 rounded-full bg-violet-400" />
                   )}
                 </>
               )}
@@ -117,7 +119,7 @@ function Sidebar({ collapsed, setCollapsed }) {
 
       {/* bottom card */}
       <div className="p-3 shrink-0">
-        <div className="rounded-2xl border border-white/30 bg-white/55 backdrop-blur-xl p-3">
+        <div className="rounded-2xl border border-zinc-200/50 dark:border-zinc-800 bg-white/55 dark:bg-zinc-900/80 backdrop-blur-xl p-3">
           {!collapsed ? (
             <>
               <div className="flex items-center gap-2 mb-2">
@@ -126,12 +128,12 @@ function Sidebar({ collapsed, setCollapsed }) {
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
                 </span>
 
-                <p className="text-xs font-medium text-zinc-800">
+                <p className="text-xs font-medium text-zinc-800 dark:text-zinc-200">
                   AI Engine Active
                 </p>
               </div>
 
-              <p className="text-[11px] leading-relaxed text-zinc-500">
+              <p className="text-[11px] leading-relaxed text-zinc-500 dark:text-zinc-400">
                 Extraction and analytics operational.
               </p>
             </>

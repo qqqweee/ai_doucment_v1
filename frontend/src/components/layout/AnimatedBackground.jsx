@@ -1,158 +1,213 @@
-import { useEffect, useRef } from "react";
+// import { useEffect, useRef } from "react";
 
-export default function OptimizedSpiralBackground() {
-  const canvasRef = useRef(null);
+// export default function OptimizedSpiralBackground() {
+//   const canvasRef = useRef(null);
 
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
+//   useEffect(() => {
+//     const canvas = canvasRef.current;
+//     if (!canvas) return;
 
-    const ctx = canvas.getContext("2d");
-    let animationFrameId;
-    let time = 0;
+//     const ctx = canvas.getContext("2d");
 
-    const resize = () => {
-      const rect = canvas.getBoundingClientRect();
-      const dpr = window.devicePixelRatio || 1;
+//     let animationFrameId;
+//     let time = 0;
 
-      canvas.width = rect.width * dpr;
-      canvas.height = rect.height * dpr;
+//     let width = 0;
+//     let height = 0;
 
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.scale(dpr, dpr);
-    };
+//     let lastFrameTime = 0;
 
-    window.addEventListener("resize", resize);
-    resize();
+//     const gridCanvas = document.createElement("canvas");
+//     const gridCtx = gridCanvas.getContext("2d");
 
-    const render = () => {
-      time += 0.001;
+//     const DOT_SPACING = 20;
+//     const COLS = 31;
+//     const ROWS = 31;
 
-      const rect = canvas.getBoundingClientRect();
+//     const resize = () => {
+//       const rect = canvas.getBoundingClientRect();
 
-      ctx.clearRect(0, 0, rect.width, rect.height);
+//       width = rect.width;
+//       height = rect.height;
 
-      /* =====================================
-         FULL SCREEN DOT GRID
-      ===================================== */
+//       const dpr = window.devicePixelRatio || 1;
 
-      ctx.fillStyle = document.documentElement.classList.contains("dark")
-        ? "rgba(139,92,246,0.2)"
-        : "rgba(139,92,246,0.2)";
+//       canvas.width = width * dpr;
+//       canvas.height = height * dpr;
 
-      const dotSpacing = 20;
+//       ctx.setTransform(1, 0, 0, 1, 0, 0);
+//       ctx.scale(dpr, dpr);
 
-      for (let y = dotSpacing / 2; y < rect.height; y += dotSpacing) {
-        for (let x = dotSpacing / 2; x < rect.width; x += dotSpacing) {
-          ctx.beginPath();
-          ctx.arc(x, y, 1, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
+//       /* =========================
+//          PRE-RENDER DOT GRID
+//       ========================= */
 
-      /* =====================================
-         RIBBON
-      ===================================== */
+//       gridCanvas.width = width;
+//       gridCanvas.height = height;
 
-      const COLS = 41;
-      const ROWS = 41;
+//       gridCtx.clearRect(0, 0, width, height);
 
-      for (let i = 0; i < COLS * ROWS; i++) {
-        const col = i % COLS;
-        const row = Math.floor(i / COLS);
+//       gridCtx.fillStyle = "rgba(139,92,246,0.2)";
 
-        const x = col / (COLS - 1);
-        const y = row / (ROWS - 1);
+//       for (let y = DOT_SPACING / 2; y < height; y += DOT_SPACING) {
+//         for (let x = DOT_SPACING / 2; x < width; x += DOT_SPACING) {
+//           gridCtx.beginPath();
+//           gridCtx.arc(x, y, 1, 0, Math.PI * 2);
+//           gridCtx.fill();
+//         }
+//       }
+//     };
 
-        const ribbonCenter = 1.3 - x + Math.sin(x * Math.PI * 2) * 0.15;
+//     const render = (now = 0) => {
+//       if (document.hidden) {
+//         animationFrameId = requestAnimationFrame(render);
+//         return;
+//       }
 
-        const distance = Math.abs(y - ribbonCenter);
+//       if (now - lastFrameTime < 33) {
+//         animationFrameId = requestAnimationFrame(render);
+//         return;
+//       }
 
-        const distanceFromCenter = Math.abs(x - 0.5) * 2;
+//       lastFrameTime = now;
 
-        const flareCurve = Math.pow(distanceFromCenter, 2);
+//       time += 0.0015;
 
-        const width = 0.1 + flareCurve * 0.7;
+//       ctx.clearRect(0, 0, width, height);
 
-        const baseIntensity = Math.max(0, 1 - distance / width);
+//       /* =========================
+//          DRAW PRE-RENDERED GRID
+//       ========================= */
 
-        if (baseIntensity <= 0) continue;
+//       ctx.drawImage(gridCanvas, 0, 0);
 
-        const twistPhase = x * 35 + y * 25;
+//       const cosTime = Math.cos(time);
+//       const sinTime = Math.sin(time);
 
-        const twistShadow = Math.sin(twistPhase);
+//       /* =========================
+//          SPIRAL RIBBON
+//       ========================= */
 
-        const intensity = baseIntensity * (0.65 + 0.35 * twistShadow);
+//       for (let i = 0; i < COLS * ROWS; i++) {
+//         const col = i % COLS;
+//         const row = Math.floor(i / COLS);
 
-        const z = Math.cos(twistPhase) * 180 * baseIntensity;
+//         const x = col / (COLS - 1);
+//         const y = row / (ROWS - 1);
 
-        const cos = Math.cos(time);
-        const sin = Math.sin(time);
+//         const ribbonCenter = 1.3 - x + Math.sin(x * Math.PI * 2) * 0.15;
 
-        const px = (x - 0.5) * rect.width;
+//         const distance = Math.abs(y - ribbonCenter);
 
-        const py = (y - 0.5) * rect.height;
+//         const distanceFromCenter = Math.abs(x - 0.5) * 2;
 
-        const pz = z;
+//         const flareCurve = distanceFromCenter * distanceFromCenter;
 
-        const rx = px * cos - pz * sin;
+//         const widthFactor = 0.1 + flareCurve * 0.7;
 
-        const rz = px * sin + pz * cos;
+//         const baseIntensity = Math.max(0, 1 - distance / widthFactor);
 
-        const fov = 800;
+//         if (baseIntensity <= 0) continue;
 
-        const scale = fov / (fov - rz);
+//         const twistPhase = x * 35 + y * 25;
 
-        const screenX = rect.width / 2 + rx * scale;
+//         const twistSin = Math.sin(twistPhase);
+//         const twistCos = Math.cos(twistPhase);
 
-        const screenY = rect.height / 2 + py * scale;
+//         const intensity = baseIntensity * (0.65 + 0.35 * twistSin);
 
-        /* FIXED HERE */
+//         const z = twistCos * 180 * baseIntensity;
 
-        const size = Math.min(6, (1 + intensity * 5) * scale);
+//         const px = (x - 0.5) * width;
+//         const py = (y - 0.5) * height;
+//         const pz = z;
 
-        const opacity = Math.min(
-          0.85,
-          (0.15 + intensity * 0.5) * Math.max(0.2, scale),
-        );
+//         const rx = px * cosTime - pz * sinTime;
 
-        ctx.beginPath();
+//         const rz = px * sinTime + pz * cosTime;
 
-        ctx.arc(screenX, screenY, size / 2, 0, Math.PI * 2);
+//         const fov = 800;
 
-        ctx.fillStyle =
-          intensity > 0.8
-            ? `rgba(124,58,237,${opacity})`
-            : `rgba(139,92,246,${opacity})`;
+//         const scale = fov / (fov - rz);
 
-        ctx.fill();
+//         const screenX = width / 2 + rx * scale;
 
-        if (intensity > 0.35) {
-          ctx.shadowBlur = 6 + intensity * 12;
+//         const screenY = height / 2 + py * scale;
 
-          ctx.shadowColor = "rgba(139,92,246,0.35)";
+//         const size = Math.min(6, (1 + intensity * 5) * scale);
 
-          ctx.fill();
+//         const opacity = Math.min(
+//           0.85,
+//           (0.15 + intensity * 0.5) * Math.max(0.2, scale),
+//         );
 
-          ctx.shadowBlur = 0;
-        }
-      }
+//         ctx.beginPath();
 
-      animationFrameId = requestAnimationFrame(render);
-    };
+//         ctx.arc(screenX, screenY, size / 2, 0, Math.PI * 2);
 
-    render();
+//         ctx.fillStyle =
+//           intensity > 0.8
+//             ? `rgba(124,58,237,${opacity})`
+//             : `rgba(139,92,246,${opacity})`;
 
-    return () => {
-      window.removeEventListener("resize", resize);
+//         ctx.fill();
 
-      cancelAnimationFrame(animationFrameId);
-    };
-  }, []);
+//         if (intensity > 0.55) {
+//           ctx.shadowBlur = 4 + intensity * 8;
 
+//           ctx.shadowColor = "rgba(139,92,246,0.3)";
+
+//           ctx.fill();
+
+//           ctx.shadowBlur = 0;
+//         }
+//       }
+
+//       animationFrameId = requestAnimationFrame(render);
+//     };
+
+//     window.addEventListener("resize", resize);
+
+//     resize();
+//     render();
+
+//     return () => {
+//       window.removeEventListener("resize", resize);
+
+//       cancelAnimationFrame(animationFrameId);
+//     };
+//   }, []);
+
+//   return (
+//     <div className="fixed inset-0 z-0 bg-[#fafafa] dark:bg-[#09090b] pointer-events-none">
+//       <canvas ref={canvasRef} className="w-full h-full" />
+//     </div>
+//   );
+// }
+
+
+export default function DotGridBackground() {
   return (
-    <div className="fixed inset-0 z-0 bg-[#fafafa] dark:bg-[#09090b] pointer-events-none">
-      <canvas ref={canvasRef} className="w-full h-full" />
+    <div className="fixed inset-0 z-0 pointer-events-none bg-[#fafafa] dark:bg-[#09090b]">
+      {/* Light Mode Grid */}
+      <div
+        className="absolute inset-0 dark:hidden"
+        style={{
+          backgroundImage:
+            "radial-gradient(rgba(139,92,246,0.25) 1px, transparent 1px)",
+          backgroundSize: "20px 20px",
+        }}
+      />
+
+      {/* Dark Mode Grid */}
+      <div
+        className="absolute inset-0 hidden dark:block"
+        style={{
+          backgroundImage:
+            "radial-gradient(rgba(139,92,246,0.18) 1px, transparent 1px)",
+          backgroundSize: "20px 20px",
+        }}
+      />
     </div>
   );
 }

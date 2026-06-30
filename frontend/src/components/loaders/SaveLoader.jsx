@@ -1,6 +1,4 @@
-// SaveLoader — inline button spinner used during save/update states
-// Drop-in replacement for plain "Saving..." text
-
+// SaveLoader.jsx
 import { motion } from "framer-motion";
 
 function SaveLoader({ label = "Saving..." }) {
@@ -17,6 +15,7 @@ function SaveLoader({ label = "Saving..." }) {
           viewBox="0 0 16 16"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
+          // Inherits color from parent: dark:text-zinc-950 or text-white
           className="text-current"
         >
           <circle

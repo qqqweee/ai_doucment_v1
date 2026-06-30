@@ -1,10 +1,10 @@
 // Skeleton for InvoiceDetails loading state
-// Replaces the raw border-t-zinc-900 spinner
+// Optimized for Light & Dark mode
 
 function Shimmer({ className = "" }) {
   return (
-    <div className={`relative overflow-hidden bg-zinc-100 rounded-xl ${className}`}>
-      <div className="absolute inset-0 -translate-x-full animate-[shimmer_1.6s_infinite] bg-gradient-to-r from-transparent via-white/60 to-transparent" />
+    <div className={`relative overflow-hidden bg-zinc-100 dark:bg-zinc-800 rounded-xl ${className}`}>
+      <div className="absolute inset-0 -translate-x-full animate-[shimmer_1.6s_infinite] bg-gradient-to-r from-transparent via-zinc-200/50 dark:via-zinc-700/50 to-transparent" />
     </div>
   );
 }
@@ -34,7 +34,7 @@ function SkeletonInvoiceDetails() {
       {/* analytics cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
         {[1, 2, 3, 4].map((i) => (
-          <div key={i} className="rounded-3xl border border-zinc-100 bg-white px-5 py-5">
+          <div key={i} className="rounded-3xl border border-zinc-100 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-5 py-5">
             <div className="flex items-start justify-between">
               <div className="space-y-3">
                 <Shimmer className="h-3 w-20 rounded-full" />
@@ -47,10 +47,10 @@ function SkeletonInvoiceDetails() {
       </div>
 
       {/* form section */}
-      <div className="rounded-[30px] border border-zinc-100 bg-white overflow-hidden">
+      <div className="rounded-[30px] border border-zinc-100 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden">
         <div className="grid grid-cols-1 xl:grid-cols-[1.12fr_0.88fr] min-h-[600px]">
           {/* left - image preview skeleton */}
-          <div className="border-r border-zinc-100 p-5 space-y-4">
+          <div className="border-r border-zinc-100 dark:border-zinc-800 p-5 space-y-4">
             <div className="flex items-center justify-between">
               <div className="space-y-1.5">
                 <Shimmer className="h-2.5 w-28 rounded-full" />
@@ -73,14 +73,14 @@ function SkeletonInvoiceDetails() {
 
             <div className="space-y-2.5">
               {[1, 2, 3, 4].map((i) => (
-                <div key={i} className="rounded-2xl border border-zinc-100 bg-white p-3.5">
+                <div key={i} className="rounded-2xl border border-zinc-100 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-3.5">
                   <Shimmer className="h-2 w-20 rounded-full mb-2" />
                   <Shimmer className="h-4 w-36 rounded-full" />
                 </div>
               ))}
             </div>
 
-            <div className="rounded-[26px] border border-zinc-100 bg-white p-4 space-y-3">
+            <div className="rounded-[26px] border border-zinc-100 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <div className="space-y-1.5">
                   <Shimmer className="h-2.5 w-20 rounded-full" />

@@ -109,15 +109,15 @@ function Dashboard() {
       {/* header */}
       <div className="relative flex items-start justify-between gap-4 flex-wrap">
         <div>
-          <p className="text-[11px] font-semibold text-zinc-500 mb-1.5 tracking-wider uppercase">
+          <p className="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 mb-1.5 tracking-wider uppercase">
             AI Invoice Intelligence
           </p>
 
-          <h1 className="text-2xl font-bold tracking-tight text-zinc-950">
+          <h1 className="text-2xl font-bold tracking-tight text-zinc-950 dark:text-white">
             Dashboard
           </h1>
 
-          <p className="text-sm text-zinc-500 mt-1 max-w-xl leading-relaxed">
+          <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1 max-w-xl leading-relaxed">
             Monitor invoice extraction, confidence scoring, and AI processing
             activity.
           </p>
@@ -126,14 +126,14 @@ function Dashboard() {
         <div className="flex items-center gap-3">
           <Link
             to="/upload"
-            className="h-10 px-4 rounded-xl bg-zinc-900 text-white text-sm font-semibold flex items-center justify-center hover:bg-zinc-800 transition-colors shadow-sm"
+            className="h-10 px-4 rounded-xl bg-zinc-900 dark:bg-zinc-700 text-white text-sm font-semibold flex items-center justify-center hover:bg-zinc-800 dark:hover:bg-violet-500 transition-colors shadow-sm"
           >
             Upload Invoice
           </Link>
 
           <Link
             to="/manual-invoice"
-            className="h-10 px-4 rounded-xl border border-zinc-200 bg-white text-zinc-700 text-sm font-semibold flex items-center justify-center hover:bg-zinc-50 transition-colors"
+            className="h-10 px-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 text-sm font-semibold flex items-center justify-center hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
           >
             Manual Entry
           </Link>
@@ -147,8 +147,8 @@ function Dashboard() {
           value={totalInvoices}
           subtitle="+2 this month"
           icon={<FileText size={18} />}
-          iconBg="bg-violet-50"
-          iconColor="text-violet-600"
+          iconBg="bg-violet-50 dark:bg-violet-950/40"
+          iconColor="text-violet-600 dark:text-violet-400"
           delay={0}
         />
 
@@ -159,8 +159,8 @@ function Dashboard() {
             (aiInvoices / Math.max(totalInvoices, 1)) * 100,
           )}% of total`}
           icon={<Brain size={18} />}
-          iconBg="bg-emerald-50"
-          iconColor="text-emerald-600"
+          iconBg="bg-emerald-50 dark:bg-emerald-950/40"
+          iconColor="text-emerald-600 dark:text-emerald-400"
           delay={0.05}
         />
 
@@ -169,8 +169,8 @@ function Dashboard() {
           value={`${averageConfidence}%`}
           subtitle="Needs improvement"
           icon={<Sparkles size={18} />}
-          iconBg="bg-amber-50"
-          iconColor="text-amber-600"
+          iconBg="bg-amber-50 dark:bg-amber-950/40"
+          iconColor="text-amber-600 dark:text-amber-400"
           delay={0.1}
         />
 
@@ -179,22 +179,21 @@ function Dashboard() {
           value={`${averageProcessing}s`}
           subtitle="Per invoice"
           icon={<Clock3 size={18} />}
-          iconBg="bg-sky-50"
-          iconColor="text-sky-600"
+          iconBg="bg-sky-50 dark:bg-sky-950/40"
+          iconColor="text-sky-600 dark:text-sky-400"
           delay={0.15}
         />
       </div>
 
       {/* invoice table */}
-      <div className="relative rounded-2xl border border-zinc-200/60 bg-white overflow-hidden shadow-sm">
-        {/* top */}
-        <div className="px-5 py-4 border-b border-zinc-100 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div className="relative rounded-2xl border border-zinc-200/60 dark:border-zinc-800 bg-white dark:bg-zinc-950 overflow-hidden shadow-sm">
+        <div className="px-5 py-4 border-b border-zinc-100 dark:border-zinc-800 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div>
-            <h2 className="text-base font-semibold text-zinc-900">
+            <h2 className="text-base font-semibold text-zinc-900 dark:text-white">
               Invoice Activity
             </h2>
 
-            <p className="text-xs text-zinc-500 mt-0.5">
+            <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
               AI processed invoices and extraction activity.
             </p>
           </div>
@@ -202,7 +201,7 @@ function Dashboard() {
           <div className="relative w-full lg:w-[280px]">
             <Search
               size={15}
-              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400"
+              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400 dark:text-zinc-500"
             />
 
             <input
@@ -211,24 +210,24 @@ function Dashboard() {
               value={search}
               onChange={(e) => {
                 setSearch(e.target.value);
-
                 setPage(1);
               }}
-              className="w-full h-10 rounded-xl border border-zinc-200 bg-zinc-50 pl-10 pr-4 text-sm outline-none focus:border-zinc-400 focus:bg-white transition-all"
+              className="w-full h-10 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 text-zinc-900 dark:text-white pl-10 pr-4 text-sm outline-none focus:border-zinc-400 dark:focus:border-violet-500 focus:bg-white dark:focus:bg-zinc-950 transition-all"
             />
           </div>
         </div>
 
-        {/* empty / table content */}
         {invoices.length === 0 && !tableLoading ? (
           <div className="py-16 text-center">
-            <div className="mx-auto w-12 h-12 rounded-2xl bg-zinc-50 border border-zinc-100 flex items-center justify-center text-zinc-400 mb-3">
+            <div className="mx-auto w-12 h-12 rounded-2xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800 flex items-center justify-center text-zinc-400 dark:text-zinc-500 mb-3">
               <UploadCloud size={20} />
             </div>
-            <h3 className="text-sm font-semibold text-zinc-900">
+
+            <h3 className="text-sm font-semibold text-zinc-900 dark:text-white">
               No invoices found
             </h3>
-            <p className="text-xs text-zinc-500 mt-1 max-w-[280px] mx-auto leading-relaxed">
+
+            <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 max-w-[280px] mx-auto leading-relaxed">
               Upload an invoice or create one manually to get started with AI
               extraction.
             </p>
@@ -237,24 +236,24 @@ function Dashboard() {
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className="border-b border-zinc-100 bg-zinc-50/50">
-                  <th className="text-left px-5 py-3.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                <tr className="border-b border-zinc-100 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/50">
+                  <th className="text-left px-5 py-3.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
                     Invoice
                   </th>
 
-                  <th className="text-left px-5 py-3.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                  <th className="text-left px-5 py-3.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
                     Vendor
                   </th>
 
-                  <th className="text-left px-5 py-3.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                  <th className="text-left px-5 py-3.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
                     Amount
                   </th>
 
-                  <th className="text-left px-5 py-3.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                  <th className="text-left px-5 py-3.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
                     Confidence
                   </th>
 
-                  <th className="text-left px-5 py-3.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                  <th className="text-left px-5 py-3.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
                     Source
                   </th>
                 </tr>
@@ -268,33 +267,33 @@ function Dashboard() {
                     <tr
                       key={invoice._id}
                       onClick={() => navigate(`/invoice/${invoice._id}`)}
-                      className="border-b border-zinc-100/60 hover:bg-zinc-50/50 transition-colors duration-200 cursor-pointer"
+                      className="border-b border-zinc-100/60 dark:border-zinc-800 hover:bg-zinc-50/50 dark:hover:bg-zinc-900/50 transition-colors duration-200 cursor-pointer"
                     >
                       <td className="px-5 py-4">
                         <div>
-                          <p className="font-semibold text-sm text-zinc-900 hover:text-indigo-600 transition-colors">
+                          <p className="font-semibold text-sm text-zinc-900 dark:text-white hover:text-indigo-600 dark:hover:text-violet-400 transition-colors">
                             {invoice.invoiceNumber?.value || "N/A"}
                           </p>
 
-                          <p className="text-xs text-zinc-500 mt-0.5">
+                          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
                             {invoice.invoiceDate?.value || "N/A"}
                           </p>
                         </div>
                       </td>
 
-                      <td className="px-5 py-4 text-sm text-zinc-600 font-medium">
+                      <td className="px-5 py-4 text-sm text-zinc-600 dark:text-zinc-300 font-medium">
                         {invoice.vendor?.value || "N/A"}
                       </td>
 
-                      <td className="px-5 py-4 text-sm font-semibold text-zinc-900">
+                      <td className="px-5 py-4 text-sm font-semibold text-zinc-900 dark:text-white">
                         {invoice.currency?.value} {invoice.totalAmount?.value}
                       </td>
 
                       <td className="px-5 py-4">
                         <div className="flex items-center gap-2">
-                          <div className="w-[80px] h-1.5 rounded-full bg-zinc-100 overflow-hidden">
+                          <div className="w-[80px] h-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
                             <div
-                              className="h-full rounded-full bg-zinc-900"
+                              className="h-full rounded-full bg-zinc-900 dark:bg-violet-500"
                               style={{
                                 width: `${
                                   invoice?.metadata?.confidenceScore || 0
@@ -303,7 +302,7 @@ function Dashboard() {
                             />
                           </div>
 
-                          <span className="text-xs text-zinc-600 font-medium">
+                          <span className="text-xs text-zinc-600 dark:text-zinc-300 font-medium">
                             {invoice?.metadata?.confidenceScore || 0}%
                           </span>
                         </div>
@@ -313,8 +312,8 @@ function Dashboard() {
                         <span
                           className={`px-2.5 py-1 rounded-full text-[10px] font-semibold ${
                             invoice.sourceType === "manual"
-                              ? "bg-zinc-100 text-zinc-600"
-                              : "bg-zinc-950 text-white shadow-sm"
+                              ? "bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300"
+                              : "bg-zinc-950  dark:bg-violet-500/25 dark:text-violet-400 dark:border dark:border-violet-500/30 text-white shadow-sm"
                           }`}
                         >
                           {invoice.sourceType === "manual" ? "Manual" : "AI"}
@@ -326,9 +325,8 @@ function Dashboard() {
               </tbody>
             </table>
 
-            {/* pagination */}
-            <div className="px-5 py-3.5 flex items-center justify-between border-t border-zinc-100">
-              <p className="text-xs text-zinc-500 font-medium">
+            <div className="px-5 py-3.5 flex items-center justify-between border-t border-zinc-100 dark:border-zinc-800">
+              <p className="text-xs text-zinc-500 dark:text-zinc-400 font-medium">
                 Page {page} of {totalPages}
               </p>
 
@@ -336,7 +334,7 @@ function Dashboard() {
                 <button
                   onClick={() => setPage((prev) => Math.max(prev - 1, 1))}
                   disabled={page === 1}
-                  className="h-9 px-3.5 rounded-lg border border-zinc-500 bg-white text-xs font-bold text-zinc-900 hover:bg-zinc-50 disabled:opacity-40 transition shadow-sm"
+                  className="h-9 px-3.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-bold text-zinc-900 dark:text-white hover:bg-zinc-50 dark:hover:bg-zinc-800 disabled:opacity-40 transition shadow-sm"
                 >
                   Previous
                 </button>
@@ -344,7 +342,7 @@ function Dashboard() {
                 <button
                   onClick={() => setPage((prev) => prev + 1)}
                   disabled={page === totalPages}
-                  className="h-9 px-3.5 rounded-lg border border-zinc-500 bg-white text-xs font-semibold text-zinc-900 hover:bg-zinc-50 disabled:opacity-40 transition shadow-sm"
+                  className="h-9 px-3.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-semibold text-zinc-900 dark:text-white hover:bg-zinc-50 dark:hover:bg-zinc-800 disabled:opacity-40 transition shadow-sm"
                 >
                   Next
                 </button>
@@ -372,16 +370,16 @@ function DashboardCard({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, delay }}
       className="
-        flex items-center gap-3
-        rounded-2xl
-        border border-zinc-200/70
-        bg-white
-        px-4 py-3
-        shadow-sm
-        hover:shadow-md
-        transition-all duration-300
-        min-w-[220px]
-      "
+                  flex items-center gap-3
+                  rounded-2xl
+                  border border-zinc-200/70 dark:border-zinc-800
+                  bg-white dark:bg-zinc-950
+                  px-4 py-3
+                  shadow-sm
+                  hover:shadow-md
+                  transition-all duration-300
+                  min-w-[220px]
+              "
     >
       <div
         className={`
@@ -397,14 +395,18 @@ function DashboardCard({
       </div>
 
       <div>
-        <p className="text-[11px] uppercase font-semibold tracking-wider text-zinc-400">
+        <p className="text-[11px] uppercase font-semibold tracking-wider text-zinc-400 dark:text-zinc-500">
           {title}
         </p>
 
         <div className="flex items-end gap-2 mt-1">
-          <h2 className="text-2xl font-bold text-zinc-950">{value}</h2>
+          <h2 className="text-2xl font-bold text-zinc-950 dark:text-white">
+            {value}
+          </h2>
 
-          <span className="text-xs text-zinc-500 mb-1">{subtitle}</span>
+          <span className="text-xs text-zinc-500 dark:text-zinc-400 mb-1">
+            {subtitle}
+          </span>
         </div>
       </div>
     </motion.div>

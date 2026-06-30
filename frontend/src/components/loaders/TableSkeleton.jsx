@@ -1,10 +1,12 @@
 // TableSkeleton — shimmer row skeleton for table refresh states
-// Used inside the invoice table when tableLoading is true
+// Optimized for Light & Dark mode
 
 function Shimmer({ className = "" }) {
   return (
-    <div className={`relative overflow-hidden bg-zinc-100 rounded-lg ${className}`}>
-      <div className="absolute inset-0 -translate-x-full animate-[shimmer_1.6s_infinite] bg-gradient-to-r from-transparent via-white/60 to-transparent" />
+    <div
+      className={`relative overflow-hidden bg-zinc-100 dark:bg-zinc-800 rounded-lg ${className}`}
+    >
+      <div className="absolute inset-0 -translate-x-full animate-[shimmer_1.6s_infinite] bg-gradient-to-r from-transparent via-zinc-200/50 dark:via-zinc-700/50 to-transparent" />
     </div>
   );
 }
@@ -13,7 +15,7 @@ function TableSkeleton({ rows = 5 }) {
   return (
     <>
       {Array.from({ length: rows }).map((_, i) => (
-        <tr key={i} className="border-b border-zinc-50">
+        <tr key={i} className="border-b border-zinc-100 dark:border-zinc-800">
           <td className="px-5 py-4">
             <div className="space-y-1.5">
               <Shimmer className="h-3.5 w-24" />
